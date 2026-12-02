@@ -7,10 +7,10 @@
  * key on them; oh-my-openagent port lineage in CHANGELOG.md). Do NOT rename.
  *
  * ─── Z AI GLM Coding Plan (zai-coding-cn) — LEGACY PLAN V2 Max-Quarterly ─────────────
- * Models: ALL plans run GLM-5.3 + GLM-5.3-Flash only, on BOTH endpoints (api.z.ai/api/anthropic
- *   + open.bigmodel.cn/api/coding/paas/v4, pi's endpoint). Other glm-* ids are ALIASES, not
- *   distinct pools: glm-5/5.1/5.2 route to 5.3, glm-4.5/4.5-air/4.6/4.7/5-turbo route to
- *   5.3-Flash (consumption is booked by requested id).
+ * Models: real models on the plan: GLM-5.3, GLM-5.3-Flash, GLM-5.4 (both endpoints: api.z.ai/api/anthropic
+ *   + open.bigmodel.cn/api/coding/paas/v4, pi's endpoint). Other glm-* ids are call-time aliases.
+ *   (Alias map and quota multipliers are NOT documented here until the plan docs settle; see
+ *   the model-audit skill for the live list.)
  * glm-5.3-flash: native multimodal, thinking CANNOT be disabled — "off"/"minimal" stamps are
  *   tolerated no-ops (model reasons regardless).
  * glm-*-highspeed variants: unused by operator choice (never planned). Vision ids are out of
@@ -352,8 +352,7 @@ export function pinnedToolsFor(
 
 // Last-resort global tail — luna: a current strong flagship (header list) from a DIFFERENT model
 // family than the glm rungs immediately above it in most chains (last-rung diversity), and
-// already reachable in live chains. glm-5.1 stays on design-tier rungs
-// (visual-engineering fallback rung; alias → glm-5.3).
+// already reachable in live chains.
 // Luna is the UNIQUELY correct tail — every other strong flagship already sits in deep's or
 // ultrabrain's per-tier chains, so as tail it would self-dedupe (orderedFallbacks: tier position
 // wins) and silently cancel the global tail on the apex judging categories. Chains already
