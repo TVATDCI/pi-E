@@ -90,16 +90,16 @@ function mockRegistry(present: Array<[string, string]>): ModelRegistryLike {
   };
 }
 
-const deepResolved = resolveModel("deep", mockRegistry([["zai-coding-cn", "glm-5.3"]]));
+const deepResolved = resolveModel("deep", mockRegistry([["zai-coding-cn", "glm-5.4"]]));
 eq(
   "resolveModel(deep): source tier-map, modelFlag = primary",
   [deepResolved.source, deepResolved.modelFlag],
-  ["tier-map", "zai-coding-cn/glm-5.3"],
+  ["tier-map", "zai-coding-cn/glm-5.4"],
 );
 eq(
   "resolveModel(deep): fallbackFlags = per-tier 2-elem array (NO global tail — spawn.ts appends it)",
   deepResolved.fallbackFlags,
-  ["opencode-go/glm-5.2", "opencode/glm-5.2"],
+  ["opencode-go/glm-5.3", "opencode/glm-5.3"],
 );
 check("resolveModel(deep): fallbackFlags is an array (not undefined/string)", Array.isArray(deepResolved.fallbackFlags));
 
@@ -120,7 +120,7 @@ eq(
 eq(
   "resolveModel(deep) primary-missing: fallbackFlags still the per-tier array",
   deepFallback.fallbackFlags,
-  ["opencode-go/glm-5.2", "opencode/glm-5.2"],
+  ["opencode-go/glm-5.3", "opencode/glm-5.3"],
 );
 // F1 2026-11-10 (fallback-carry-thinking): a registry-fallback resolution KEEPS the tier's
 // declared thinking level — previously this branch returned no thinkingLevel, so the resolved

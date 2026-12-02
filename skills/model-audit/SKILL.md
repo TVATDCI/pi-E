@@ -63,13 +63,13 @@ Last full audit: ~/models-audit.md (2026-09-08, Legacy V2 Max-Quarterly).
 
 ## Known state (volatile — re-verify, do not trust stale)
 
-- Only real models on the plan (2026-09-08): **glm-5.3, glm-5.3-flash**. All
+- Only real models on the plan (2026-09-08; glm-5.4 added 2026-12-02, live-verified): **glm-5.3, glm-5.3-flash, glm-5.4**. All
   other ids are aliases — glm-5/5.1/5.2 → glm-5.3; glm-4.5/4.5-air/4.6/4.7/
   5-turbo → glm-5.3-flash. Dashboard still BOOKS by requested id.
 - Account = Legacy Plan V2 Max-Quarterly: ~1,600 prompts/5h · ~8,000/week,
   dedicated monthly MCP quota (meter resets monthly), dedicated peak resources,
   grandfathered until the quarterly cycle ends; new-plan numbers (credits,
   off-peak 50%, MCP 1.2-credits/call) apply only after conversion.
-- pi needs NO model changes while tiers target glm-5.3/glm-5.3-flash.
+- pi needs NO model changes while tiers target glm-5.3/glm-5.3-flash; glm-5.4 (deep tier, 2026-12-02) is registered in models-store.json.
 - pi's picker lists platform-catalog ids the plan never serves (vision/highspeed) — cosmetic only;
   plan scope is enforced at call time.
