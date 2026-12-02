@@ -127,9 +127,9 @@ function pinRungs(name: string, invocations: Invocation[], want: Array<{ model: 
 {
   const { result, invocations } = await runScenario("s2", "deep", tierModels("deep"), ["empty", "empty", "empty", "ok"]);
   pinRungs("S2 deep walk @max", invocations, [
-    { model: "zai-coding-cn/glm-5.3", thinking: "max" },
-    { model: "opencode-go/glm-5.2", thinking: "max" },
-    { model: "opencode/glm-5.2", thinking: "max" },
+    { model: "zai-coding-cn/glm-5.4", thinking: "max" },
+    { model: "opencode-go/glm-5.3", thinking: "max" },
+    { model: "opencode/glm-5.3", thinking: "max" },
     { model: globalFlag, thinking: "max" },
   ]);
   check("S2: ≥2 successive retry rungs pinned", invocations.length >= 3);
@@ -144,8 +144,8 @@ function pinRungs(name: string, invocations: Invocation[], want: Array<{ model: 
   const { result, invocations } = await runScenario("s3", "deep", models, ["empty", "empty", "ok"]);
   pinRungs("S3 deep registry-fallback walk @max (regression)", invocations, [
     { model: globalFlag, thinking: "max" },
-    { model: "opencode-go/glm-5.2", thinking: "max" },
-    { model: "opencode/glm-5.2", thinking: "max" },
+    { model: "opencode-go/glm-5.3", thinking: "max" },
+    { model: "opencode/glm-5.3", thinking: "max" },
   ]);
   check("S3: 2 successive retry rungs pinned", invocations.length === 3);
   eq("S3: result level max + downshift source", [result.source, result.thinkingLevel], ["downshift-exhausted", "max"]);
@@ -168,7 +168,7 @@ function pinRungs(name: string, invocations: Invocation[], want: Array<{ model: 
   pinRungs("S5a ultrabrain direct success (unchanged)", u.invocations, [{ model: "opencode-go/kimi-k3.1-pro", thinking: "xhigh" }]);
   eq("S5a: source tier-map, level xhigh", [u.result.source, u.result.thinkingLevel], ["tier-map", "xhigh"]);
   const d = await runScenario("s5b", "deep", tierModels("deep"), ["ok"]);
-  pinRungs("S5b deep direct success (unchanged)", d.invocations, [{ model: "zai-coding-cn/glm-5.3", thinking: "max" }]);
+  pinRungs("S5b deep direct success (unchanged)", d.invocations, [{ model: "zai-coding-cn/glm-5.4", thinking: "max" }]);
   eq("S5b: source tier-map, level max", [d.result.source, d.result.thinkingLevel], ["tier-map", "max"]);
 }
 // ── S6: lower-level behavior unchanged — quick tier is @off; hops stay @off (no silent upgrade) ──
@@ -184,8 +184,8 @@ function pinRungs(name: string, invocations: Invocation[], want: Array<{ model: 
 {
   const { result, invocations } = await runScenario("s7", "deep", tierModels("deep"), ["empty", "ok"], { thinkingOverride: "high" });
   pinRungs("S7 deep @high override carried on primary + rung (unchanged)", invocations, [
-    { model: "zai-coding-cn/glm-5.3", thinking: "high" },
-    { model: "opencode-go/glm-5.2", thinking: "high" },
+    { model: "zai-coding-cn/glm-5.4", thinking: "high" },
+    { model: "opencode-go/glm-5.3", thinking: "high" },
   ]);
   eq("S7: result level high (override wins over tier max)", result.thinkingLevel, "high");
 }

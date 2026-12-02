@@ -260,11 +260,11 @@ parent calls dispatch(category, [agent], [team], [cwd])   ← category is REQUIR
 | -------------------- | --------------------------- | -------- | -------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `quick`              | zai-coding-cn/glm-5.3-flash | off      | zai plan · 1.2× peak | keymaker         | opencode-go/gpt-5.6-luna → opencode-go/glm-5.3-flash → opencode/glm-5.3-flash |
 | `unspecified-low`    | zai-coding-cn/glm-5.3-flash | off      | zai plan · 1.2× peak | trinity          | opencode-go/gpt-5.6-luna → opencode/glm-5.3-flash |
-| `unspecified-high`   | zai-coding-cn/glm-5.3       | high     | zai plan · 3× peak   | trinity          | opencode-go/glm-5.2 → opencode-go/kimi-k2.7-code → opencode/glm-5.2 |
-| `deep`               | zai-coding-cn/glm-5.3       | max      | zai plan · 3× peak   | morpheus         | opencode-go/glm-5.2 → opencode/glm-5.2 |
-| `ultrabrain`         | opencode-go/kimi-k3.1-pro   | xhigh    | external             | neo              | opencode-go/grok-4.7 → opencode-go/kimi-k3 → opencode-go/qwen3.8-max → zai-coding-cn/glm-5.3 → opencode/kimi-k2.7-code |
+| `unspecified-high`   | zai-coding-cn/glm-5.3       | high     | zai plan · 3× peak   | trinity          | opencode-go/glm-5.3 → opencode-go/kimi-k2.7-code → opencode/glm-5.3 |
+| `deep`               | zai-coding-cn/glm-5.4       | max      | zai plan · 3× peak   | morpheus         | opencode-go/glm-5.3 → opencode/glm-5.3 |
+| `ultrabrain`         | opencode-go/kimi-k3.1-pro   | xhigh    | external             | neo              | opencode-go/grok-4.7 → opencode-go/kimi-k3 → opencode-go/qwen3.8-max → zai-coding-cn/glm-5.4 → opencode/kimi-k2.7-code |
 | `writing`            | zai-coding-cn/glm-5.3-flash | medium   | zai plan · 1.2× peak | mouse            | opencode-go/gpt-5.6-luna → opencode-go/deepseek-v4.1-flash → opencode/glm-5.3-flash → opencode/gpt-5.6-luna |
-| `visual-engineering` | zai-coding-cn/glm-5.3-flash | high     | zai plan · 1.2× peak | architect        | opencode-go/minimax-m3 → opencode-go/qwen3.6-plus → opencode/glm-5.1 |
+| `visual-engineering` | zai-coding-cn/glm-5.3-flash | high     | zai plan · 1.2× peak | architect        | opencode-go/minimax-m3 → opencode-go/qwen3.6-plus → opencode/glm-5.3-flash |
 | `artistry`           | opencode-go/minimax-m3      | high     | external             | architect        | opencode-go/mimo-v2.5 → opencode-go/qwen3.8-flash → zai-coding-cn/glm-5.3-flash → opencode/glm-5.3-flash |
 | `research`           | zai-coding-cn/glm-5.3-flash | medium   | zai plan · 1.2× peak | researcher       | opencode-go/glm-5.3-flash → opencode/gpt-5.6-luna |
 | `git-commit-message` | zai-coding-cn/glm-5.3-flash | off      | zai plan · 1.2× peak | seraph           | opencode-go/gpt-5.6-luna → opencode/gpt-5.6-luna → opencode/glm-5.3-flash |

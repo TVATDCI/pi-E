@@ -199,24 +199,24 @@ export const TIERS: Record<TaskCategory, TierEntry> = {
     provider: "zai-coding-cn",
     id: "glm-5.3",
     fallbackModels: [
-        { provider: "opencode-go", id: "glm-5.2" },
+      { provider: "opencode-go", id: "glm-5.3" },
       { provider: "opencode-go", id: "kimi-k2.7-code" },
-      { provider: "opencode", id: "glm-5.2" },
+      { provider: "opencode", id: "glm-5.3" },
     ],
     thinkingLevel: "high",
     rationale:
-      "High-effort fallback; zai/glm-5.3 @high. Fallbacks: opencode-go/glm-5.2 → opencode-go/kimi-k2.7-code → opencode/glm-5.2.",
+      "High-effort fallback; zai/glm-5.3 @high. Fallbacks: opencode-go/glm-5.3 → opencode-go/kimi-k2.7-code → opencode/glm-5.3.",
   },
   deep: {
     provider: "zai-coding-cn",
-    id: "glm-5.3",
+    id: "glm-5.4",
     fallbackModels: [
-      { provider: "opencode-go", id: "glm-5.2" },
-      { provider: "opencode", id: "glm-5.2" },
+      { provider: "opencode-go", id: "glm-5.3" },
+      { provider: "opencode", id: "glm-5.3" },
     ],
     thinkingLevel: "max",
     rationale:
-      "Deep codebase investigation/execution; zai/glm-5.3 @max (z.ai-recommended for coding; more token-efficient than 5.2 at max). Fallbacks: opencode-go/glm-5.2 → opencode/glm-5.2.",
+      "Deep codebase investigation/execution; zai/glm-5.4 @max (z.ai-recommended for coding; more token-efficient than 5.3 at max). Fallbacks: opencode-go/glm-5.3 → opencode/glm-5.3.",
   },
   ultrabrain: {
     provider: "opencode-go",
@@ -225,12 +225,12 @@ export const TIERS: Record<TaskCategory, TierEntry> = {
       { provider: "opencode-go", id: "grok-4.7" },
       { provider: "opencode-go", id: "kimi-k3" },
       { provider: "opencode-go", id: "qwen3.8-max" },
-      { provider: "zai-coding-cn", id: "glm-5.3" },
+      { provider: "zai-coding-cn", id: "glm-5.4" },
       { provider: "opencode", id: "kimi-k2.7-code" },
     ],
     thinkingLevel: "xhigh",
     rationale:
-      "Hardest logic; opencode-go/kimi-k3.1-pro @xhigh (captain-worded trial 2026-11-04: new primary, live-proven by the oracle consults 2026-10-31 + 2026-11-03; union max across the chain; spawn passes the level verbatim). Fallbacks: opencode-go/grok-4.7 (demoted ex-primary) → opencode-go/kimi-k3 → opencode-go/qwen3.8-max → zai-coding-cn/glm-5.3 → opencode/kimi-k2.7-code.",
+      "Hardest logic; opencode-go/kimi-k3.1-pro @xhigh (captain-worded trial 2026-11-04: new primary, live-proven by the oracle consults 2026-10-31 + 2026-11-03; union max across the chain; spawn passes the level verbatim). Fallbacks: opencode-go/grok-4.7 (demoted ex-primary) → opencode-go/kimi-k3 → opencode-go/qwen3.8-max → zai-coding-cn/glm-5.4 → opencode/kimi-k2.7-code.",
   },
   writing: {
     provider: "zai-coding-cn",
@@ -251,11 +251,11 @@ export const TIERS: Record<TaskCategory, TierEntry> = {
     fallbackModels: [
       { provider: "opencode-go", id: "minimax-m3" },
       { provider: "opencode-go", id: "qwen3.6-plus" },
-      { provider: "opencode", id: "glm-5.1" },
+      { provider: "opencode", id: "glm-5.3-flash" },
     ],
     thinkingLevel: "high",
     rationale:
-      "UI/frontend/styling; zai/glm-5.3-flash @high — native multimodal, observes rendered UI (this category's core failure mode). Fallbacks: opencode-go/minimax-m3 → opencode-go/qwen3.6-plus (both vision-capable) → opencode/glm-5.1.",
+      "UI/frontend/styling; zai/glm-5.3-flash @high — native multimodal, observes rendered UI (this category's core failure mode). Fallbacks: opencode-go/minimax-m3 → opencode-go/qwen3.6-plus (both vision-capable) → opencode/glm-5.3-flash.",
   },
   artistry: {
     provider: "opencode-go",
@@ -327,18 +327,24 @@ export const DEFAULT_CATEGORY: TaskCategory = "unspecified-low";
  * policy (PORT-PLAN-v0.40.md ①). A turn/tool budget on any OTHER (mutation) category triggers a
  * WARNING from budgets/resolver.ts. Single source of truth for the read-only taxonomy. */
 export const READ_ONLY_CATEGORIES: ReadonlySet<TaskCategory> =
-  new Set<TaskCategory>(["quick", "research", "git-commit-message", "security-review"]);
+  new Set<TaskCategory>([
+    "quick",
+    "research",
+    "git-commit-message",
+    "security-review",
+  ]);
 
 /** Category-level TOOL PIN — distinct from READ_ONLY_CATEGORIES (which gates the conservative
  * budget policy): a pinned category strips EVERY seated persona's tool list down to the pin,
  * overriding persona frontmatter AND caller toolsOverride alike. Today: security-review — a
  * review gate that can modify what it reviews is a conflict of interest. */
-export const TOOL_PINNED_CATEGORIES: ReadonlyMap<TaskCategory, string> = new Map([
-  ["security-review", "read,grep,find,ls"],
-]);
+export const TOOL_PINNED_CATEGORIES: ReadonlyMap<TaskCategory, string> =
+  new Map([["security-review", "read,grep,find,ls"]]);
 
 /** The category's tool pin, if any (undefined = no pin; persona/caller tools apply). */
-export function pinnedToolsFor(category: TaskCategory | string): string | undefined {
+export function pinnedToolsFor(
+  category: TaskCategory | string,
+): string | undefined {
   return category in TIERS
     ? TOOL_PINNED_CATEGORIES.get(category as TaskCategory)
     : undefined;
@@ -353,14 +359,18 @@ export function pinnedToolsFor(category: TaskCategory | string): string | undefi
 // wins) and silently cancel the global tail on the apex judging categories. Chains already
 // containing opencode-go/gpt-5.6-luna exactly dedupe the tail away (their walk ends at their own
 // last rung; invariant intact everywhere).
-export const FALLBACK = { provider: "opencode-go", id: "gpt-5.6-luna" } as const;
+export const FALLBACK = {
+  provider: "opencode-go",
+  id: "gpt-5.6-luna",
+} as const;
 
 /** The SINGLE source of the strong-flagship doctrine — a model id is strong-tier iff it matches.
  * Exported so tests (fallback-resolver, both invariant sites) and future surfaces consume ONE
  * regex instead of re-stating the header list. Anchored per alternative: `kimi-` requires a
  * suffix; fixed ids are $-anchored — rejects `-free`/`-mini` variants. Keep in sync with the
  * header comment's prose list. */
-export const STRONG_FLAGSHIP_RE = /^(?:glm-5[\w.-]*|kimi-(?!free)[\w.-]+|grok-4\.[67]|qwen3\.8-max|gpt-5\.6-luna)$/;
+export const STRONG_FLAGSHIP_RE =
+  /^(?:glm-5[\w.-]*|kimi-(?!free)[\w.-]+|grok-4\.[67]|qwen3\.8-max|gpt-5\.6-luna)$/;
 
 /** Tier entry for a category, GUARDED: an unknown/invalid category (e.g. an unvalidated teams.yaml
  *  member.category / default_category, or a typo) falls back to DEFAULT_CATEGORY instead of
@@ -475,7 +485,11 @@ export function hopThinkingLevel(
   thinkingOverride: string | undefined,
   tierThinkingLevel: ThinkingLevel | undefined,
 ): ThinkingLevel {
-  return (thinkingOverride as ThinkingLevel | undefined) ?? tierThinkingLevel ?? "high";
+  return (
+    (thinkingOverride as ThinkingLevel | undefined) ??
+    tierThinkingLevel ??
+    "high"
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -539,8 +553,14 @@ export function buildFallbackChain(
   globalFallbackFlag: string,
   exclude: string[] = [],
 ): string[] {
-  const familyLocked = category in TIERS && FAMILY_LOCKED_CATEGORIES.has(category as TaskCategory);
-  return orderedFallbacks(primaryFlag, tierFallbacks, familyLocked ? "" : globalFallbackFlag, exclude);
+  const familyLocked =
+    category in TIERS && FAMILY_LOCKED_CATEGORIES.has(category as TaskCategory);
+  return orderedFallbacks(
+    primaryFlag,
+    tierFallbacks,
+    familyLocked ? "" : globalFallbackFlag,
+    exclude,
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
