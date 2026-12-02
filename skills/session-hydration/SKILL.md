@@ -28,3 +28,7 @@ Not the session JSONL, not `/note`, not compaction summaries — those are ephem
 **Security scan boundary:** both the structured store AND the compaction-capture hook run `scanSecrets` at the write boundary and refuse on a hit — but that's a backstop, not license to try. Before reading a credential-bearing config (e.g. `mcp.json`), extract only the needed structure via `jq`/targeted grep, so embedded tokens never enter the transcript.
 
 **Active-block format:** the Active block carries the current session state; refresh it (never append stale copies) on material change — the exact format is the top of memory.md itself.
+
+## Session continuity
+
+On `continue` / `where was I` / `pick up`: run the `session-hydration` skill — memory.md Active block, recent context, peer-desk fold (C2-lite).

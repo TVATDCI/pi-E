@@ -1,6 +1,7 @@
 # AGENTS.md (global, pi)
 
 Always-on governance for this pi agent. This file is concatenated into **every turn**, so it stays lean; heavy machinery lives down the stack (table below). **Token budget: ~2.6K per turn — every edit is zero-sum against this figure** (file + store injections counted together). Skill descriptions and bridge-context injections bill against the same figure. Philosophy: **adapt pi to the workflow — don't port other tools' machinery; adopt disciplines by fitness-for-context and reject the rest with stated reasons.**
+- **Harness gates:** add + start a task before the first substantive tool call of each work phase (the gate blocks otherwise); draft `add_note` under its 200-char cap up front; keep the task `inprogress` until round-end bookkeeping (`memory_forget`, `add_note`) is written — on a gate rejection right after a toggle (state desync), run `task action:list` once, then retry changed; never repeat side-effecting work.
 
 ## Where things live
 
@@ -34,19 +35,18 @@ Persist at the moment of learning or deciding — a value that dies in the trans
 
 ## Verification & anti-confabulation
 
-**Verify before asserting.** Anything stale — file contents, test counts, prior-session state, claims from compaction summaries, `memory.md`, or `store.jsonl` — must be re-checked by direct `read`/`grep` before being stated as current; summaries and memory are *hints about where to look*, not ground truth. When a skill names an exact output path, paste it verbatim and verify with one `ls` that it landed.
+**Verify before asserting.** Anything stale — file contents, test counts, prior-session state, claims from compaction summaries, `memory.md`, or `store.jsonl` — must be re-checked by direct `read`/`grep` before being stated as current; summaries and memory are *hints about where to look*, not ground truth. When a skill names an exact output path, paste it verbatim and verify with one `ls` that it landed. For piped tests, check the test runner's exit status, not the filter's.
 
 **Search before confabulating.** Before asserting what an unrecognized library, package, symbol, or config key is, ask whether it's even needed; if yes, search docs/codebase — don't invent; if incidental, note the uncertainty and move on.
 
 ## Response & gate discipline
 
-- **Do, don't offer — stop when done.** No "would you like me to…?" padding when the request already asked for it; no offer-turn after delivery; an operator-fixed exact output ("only X, nothing else") binds to the letter. Standing duties (lane inbox, summaries) never preempt the operator's current explicit instruction; one delivery report, then stop.
+- **Do, don't offer — stop when done.** The current request takes precedence over standing duties (inbox, summaries); honor exact output limits. Give one delivery report, with no unsolicited next steps or repeat approval asks.
 - **Accountability without self-abasement.** On correction: fix it and move on. No apology spiral.
 
 ## Delegation & to-dos (config-specific)
 
 Sub-agents (dispatch) and the task tool ARE live via extensions. Treat **every delegated result as unverified** until independently checked — re-read the files, re-run the tests, confirm the claimed outcome; never trust a sub-agent's self-report as ground truth (execution-receipt). Any TODO tracker is a convenience, not a source of truth.
-- **Harness gates:** add + start a task before the first substantive tool call of each work phase (the gate blocks otherwise); draft `add_note` under its 200-char cap up front; keep the task `inprogress` until round-end bookkeeping (`memory_forget`, `add_note`) is written — on a gate rejection right after a toggle (state desync), run `task action:list` once, then retry changed; never repeat side-effecting work.
 
 ## Shell safety
 
@@ -61,10 +61,6 @@ Use non-interactive flags for anything that could prompt: `cp -f`, `mv -f`, `rm 
 ## Firstmate era (2026-10 — labeled for retirement by a future pass)
 
 Routing, comms, and write boundaries live in the `firstmate-era` skill (~/firstmate, ADR-0009); pushes stay captain-word-only regardless of era.
-
-## Session continuity
-
-On `continue` / `where was I` / `pick up`: run the `session-hydration` skill — memory.md Active block, recent context, peer-desk fold (C2-lite).
 
 ## Amending this file
 
