@@ -1,13 +1,13 @@
 {
-  "recorded-at": "2026-11-10T15:11:13.568Z",
+  "recorded-at": "2026-12-02T19:36:01.683Z",
   "surface-scope": "pi",
   "last-audit-commit": {
-    "~/.pi/agent": "c74a3af97f954e76d055893ea56297d24c4f6302"
+    "~/.pi/agent": "124e644f596586d018a2e41ebbd0b11cd2e3d506"
   },
   "model-state": {
     "source": {
       "path": "extensions/orchestration-engine/tier-map.ts",
-      "sha256": "28daf5e519ce632c3099b03279cad2132b182f540303e3b99c1d64eb84efa040"
+      "sha256": "704d127b6cd3987b05ac7f102c6dce655f828631971cbe1f256008328adc06b4"
     },
     "assignments": {
       "quick": {
@@ -28,16 +28,16 @@
       "unspecified-high": {
         "primary": "zai-coding-cn/glm-5.3",
         "fallbacks": [
-          "opencode-go/glm-5.2",
+          "opencode-go/glm-5.3",
           "opencode-go/kimi-k2.7-code",
-          "opencode/glm-5.2"
+          "opencode/glm-5.3"
         ]
       },
       "deep": {
-        "primary": "zai-coding-cn/glm-5.3",
+        "primary": "zai-coding-cn/glm-5.4",
         "fallbacks": [
-          "opencode-go/glm-5.2",
-          "opencode/glm-5.2"
+          "opencode-go/glm-5.3",
+          "opencode/glm-5.3"
         ]
       },
       "ultrabrain": {
@@ -46,7 +46,7 @@
           "opencode-go/grok-4.7",
           "opencode-go/kimi-k3",
           "opencode-go/qwen3.8-max",
-          "zai-coding-cn/glm-5.3",
+          "zai-coding-cn/glm-5.4",
           "opencode/kimi-k2.7-code"
         ]
       },
@@ -64,7 +64,7 @@
         "fallbacks": [
           "opencode-go/minimax-m3",
           "opencode-go/qwen3.6-plus",
-          "opencode/glm-5.1"
+          "opencode/glm-5.3-flash"
         ]
       },
       "artistry": {
@@ -114,26 +114,23 @@
       ],
       "chains": {
         "unspecified-high": [
-          "opencode-go/glm-5.2",
+          "opencode-go/glm-5.3",
           "opencode-go/kimi-k2.7-code",
-          "opencode/glm-5.2"
+          "opencode/glm-5.3"
         ],
         "deep": [
-          "opencode-go/glm-5.2",
-          "opencode/glm-5.2"
+          "opencode-go/glm-5.3",
+          "opencode/glm-5.3"
         ],
         "ultrabrain": [
           "opencode-go/grok-4.7",
           "opencode-go/kimi-k3",
           "opencode-go/qwen3.8-max",
-          "zai-coding-cn/glm-5.3",
+          "zai-coding-cn/glm-5.4",
           "opencode/kimi-k2.7-code"
         ]
       }
     }
   },
-  "finding-hashes": [
-    "ef2adb121c372afe",
-    "f4d079f8a55df4b4"
-  ]
+  "finding-hashes": []
 }
