@@ -1,9 +1,9 @@
 # AGENTS.md (global, pi)
 
 Always-on governance for this pi agent. This file is concatenated into **every turn**, so it stays lean; heavy machinery lives down the stack (layer routing: `skill-creator`). **Token budget: ~2.6K per turn — every edit is zero-sum against this figure** (file + store injections counted together). Skill descriptions and bridge-context injections bill against the same figure. Philosophy: **adapt pi to the workflow — don't port other tools' machinery; adopt disciplines by fitness-for-context and reject the rest with stated reasons.**
-- **Harness gates:** at each work-phase start, add + start a task before ANY substantive tool call — including `read`, `bash`, or write (the gate blocks otherwise); draft `add_note` under its 200-char cap up front.
+- **Harness gates:** at each work-phase start, add + start a task before ANY substantive tool call — including `read`, `bash`, or write (the gate blocks bash/write/edit without a task in progress; `read` passes it — plan first anyway); draft `add_note` under its 200-char cap up front.
 - **Close the round last:** keep the task `inprogress` until round-end bookkeeping (`memory_forget`, `add_note`) is written; toggle done only after the final write. On a gate rejection right after a toggle (state desync), run `task action:list` once, then retry changed; never repeat side-effecting work.
-- **Bank findings immediately:** capture each concrete mid-round finding (`file:line` + concern) in `add_note` or the task text at discovery; never defer it to the final report.
+- **Bank findings immediately:** capture each concrete mid-round finding (`file:line` + concern) in `add_note` at discovery; never defer it to the final report.
 
 ## Where things live
 

@@ -112,7 +112,7 @@ itself is operator-owned (this skill never edits `extensions/`).
 rides the plan evidence dir until the twin lands. Divergence = hard audit failure.
 Class/extensions are made in the spec and re-vendored to both landings in one change.
 
-## Detailed trigger guidance (extracted verbatim from the description)
+## Audit detail
 
 Audit prompt/skill scaffolding for stale model claims when models or plans change —
 the 9-step-harness Step-9 pruning gap, closed. Runs a deterministic 5-class scan
@@ -121,12 +121,7 @@ doctrine residue, dated knowledge) over pi's routing surfaces, a doctrine diff
 anchored to the last audited commit, a manifest-diff drift check, and composes the
 existing model-audit skill for the live-endpoint leg. Read-only and propose-only:
 flags carry file:line + class + verbatim quote + suggested action; the operator
-arbitrates every change. Triggers: "scaffolding audit", "stale scaffolding",
-"audit routing text", "model changed what's stale", "drift check", "routing state
-drifted". Do NOT use for: live endpoint/plan verification
-(model-audit's domain — this skill invokes it, never reimplements it), skill-set
-gap/overlap maps (skill-auditor), applying any edit it proposes (propose-only), or
-opencode/sis-side surfaces (the config-repo twin's domain).
+arbitrates every change.
 
 ## Classification source
 
