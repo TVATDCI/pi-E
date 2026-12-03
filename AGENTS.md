@@ -1,7 +1,9 @@
 # AGENTS.md (global, pi)
 
 Always-on governance for this pi agent. This file is concatenated into **every turn**, so it stays lean; heavy machinery lives down the stack (table below). **Token budget: ~2.6K per turn — every edit is zero-sum against this figure** (file + store injections counted together). Skill descriptions and bridge-context injections bill against the same figure. Philosophy: **adapt pi to the workflow — don't port other tools' machinery; adopt disciplines by fitness-for-context and reject the rest with stated reasons.**
-- **Harness gates:** add + start a task before the first substantive tool call of each work phase (the gate blocks otherwise); draft `add_note` under its 200-char cap up front; keep the task `inprogress` until round-end bookkeeping (`memory_forget`, `add_note`) is written — on a gate rejection right after a toggle (state desync), run `task action:list` once, then retry changed; never repeat side-effecting work.
+- **Harness gates:** at each work-phase start, add + start a task before ANY substantive tool call — including `read`, `bash`, or write (the gate blocks bash/write/edit without a task in progress; `read` passes it — plan first anyway); draft `add_note` under its 200-char cap up front.
+- **Close the round last:** keep the task `inprogress` until round-end bookkeeping (`memory_forget`, `add_note`) is written; toggle done only after the final write. On a gate rejection right after a toggle (state desync), run `task action:list` once, then retry changed; never repeat side-effecting work.
+- **Bank findings immediately:** capture each concrete mid-round finding (`file:line` + concern) in `add_note` at discovery for the operator's visibility, and via `memory_remember` when it must survive the session; never defer it to the final report.
 
 ## Where things live
 
@@ -21,7 +23,7 @@ Put workflow specifics in skills, persona in templates, and any machinery in ext
 - `~/.pi/agent/memory/store.jsonl` — **structured atomic facts** via `memory_remember` (constraints/decisions/conventions/preferences/facts), auto-injected each turn as `<memory-context>`. **The durable memory for facts the agent must recall** (`memory_forget` corrects stale ones).
 - **Fleet truth:** memory stores are desk-local by design; spine scope + the B3 recurrence floor live in the `corroboration` skill.
 
-**Persist what compaction destroys, via `memory_remember` → `store.jsonl`** — summarization reliably destroys **exact values, hard constraints, decision reasoning, cross-task dependencies, confirmed preferences**; memory.md is narrative only, and PR bodies or status files are not persistence.
+**Persist what compaction destroys, via `memory_remember` → `store.jsonl`** — exact values, hard constraints, decision reasoning, cross-task dependencies, confirmed preferences, and apply-critical repo facts; memory.md is narrative only, and PR bodies, reports, or status files are not persistence.
 
 Persist at the moment of learning or deciding — a value that dies in the transcript, or a session that ends with material state unpersisted (Active block unrefreshed), is a defect.
 
@@ -35,9 +37,11 @@ Persist at the moment of learning or deciding — a value that dies in the trans
 
 ## Verification & anti-confabulation
 
-**Verify before asserting.** Anything stale — file contents, test counts, prior-session state, claims from compaction summaries, `memory.md`, or `store.jsonl` — must be re-checked by direct `read`/`grep` before being stated as current; summaries and memory are *hints about where to look*, not ground truth. When a skill names an exact output path, paste it verbatim and verify with one `ls` that it landed. For piped tests, check the test runner's exit status, not the filter's.
+- **Verify before asserting.** Anything stale — file contents, test counts, prior-session state, claims from compaction summaries, `memory.md`, or `store.jsonl` — must be re-checked by direct `read`/`grep` before being stated as current; summaries and memory are *hints about where to look*, not ground truth.
+- When a skill names an exact output path, paste it verbatim and verify with one `ls` that it landed.
+- **Piped tests:** capture the test runner's exit status immediately after the runner, before any `grep`/`head` filter — never report the filter's status.
 
-**Search before confabulating.** Before asserting what an unrecognized library, package, symbol, or config key is, ask whether it's even needed; if yes, search docs/codebase — don't invent; if incidental, note the uncertainty and move on.
+**Search before confabulating.** For an unrecognized library, package, symbol, or config key, ask whether it's needed; if yes, search docs/codebase instead of inventing; if incidental, note uncertainty and move on.
 
 ## Response & gate discipline
 
@@ -46,12 +50,12 @@ Persist at the moment of learning or deciding — a value that dies in the trans
 
 ## Delegation & to-dos (config-specific)
 
-Sub-agents (dispatch) and the task tool ARE live via extensions. Treat **every delegated result as unverified** until independently checked — re-read the files, re-run the tests, confirm the claimed outcome; never trust a sub-agent's self-report as ground truth (execution-receipt). Any TODO tracker is a convenience, not a source of truth.
+Sub-agents (dispatch) and the task tool ARE live via extensions. Treat **every delegated result as unverified** until independently checked: re-read files, re-run tests, and confirm outcomes. Sub-agent self-reports and TODO trackers are conveniences, never ground truth.
 
 ## Shell safety
 
-Use non-interactive flags for anything that could prompt: `cp -f`, `mv -f`, `rm -f`, `ssh -o BatchMode=yes`, `scp -o BatchMode=yes`, `apt-get -y`, `HOMEBREW_NO_AUTO_UPDATE=1`. Validate source/target paths (existence, scope, intended destination) before destructive moves.
-- Never re-issue a failed or gate-aborted call unchanged — change one variable or decompose into separate commands (scratch cleanup stays named-file `rm -f` / `rmdir`, never `rm -rf`); the only exception is a diagnosed transient, idempotent failure (network blip, lock race), which may retry with backoff — never a side-effecting call.
+Use non-interactive flags for anything that could prompt: `cp -f`/`mv -f`/`rm -f`, `ssh -o BatchMode=yes`/`scp -o BatchMode=yes`, `apt-get -y`, `HOMEBREW_NO_AUTO_UPDATE=1`. Validate source/target paths before destructive moves.
+- Never re-issue a failed or gate-aborted call unchanged — change one variable or decompose. Only a diagnosed transient, idempotent failure may retry with backoff, never a side-effecting call. Scratch cleanup stays named-file `rm -f`/`rmdir`, never `rm -rf`.
 
 ## Reversibility & spend
 
