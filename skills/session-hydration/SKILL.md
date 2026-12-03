@@ -1,6 +1,6 @@
 ---
 name: session-hydration
-description: Session-resume hydration on `continue` / `where was I` / `pick up` — read memory.md's Active block + recent context, then fold the peer desk's memory.md via ONE read-only ssh fetch (C2-lite).
+description: Session-resume hydration on `continue` / `where was I` / `pick up` — Active block + recent context + ONE peer memory.md ssh fold (C2-lite). Also trigger BEFORE reading mcp.json, .env, or settings — extract only non-secret fields and redact tokens/Authorization headers.
 user-invocable: false
 metadata:
   internal: true

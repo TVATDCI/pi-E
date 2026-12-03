@@ -140,6 +140,8 @@ The handoff serves sisyphus; this sweep serves the next pi session. Before decla
   so sisyphus can attribute it on promotion.
 
 ## Done-when (the round-trip)
+After the write, verify the exact path with one `ls ~/.pi/agent/exports/pi-handoff.md`; until that succeeds, do not claim the handoff is on disk.
+
 The write is complete when `exports/pi-handoff.md` has all sections + `Written at:`
 (file is local-only; no commit — see step 4). Any *tracked* changes from the close
 ritual (skill edits) are committed as their own implementation commits. The **bridge**

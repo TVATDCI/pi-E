@@ -1,19 +1,13 @@
 ---
 name: scaffolding-audit
 description: |
-  Audit prompt/skill scaffolding for stale model claims when models or plans change —
-  the 9-step-harness Step-9 pruning gap, closed. Runs a deterministic 5-class scan
-  (historical model identifiers, workaround prose, era-pinned quota constants,
-  doctrine residue, dated knowledge) over pi's routing surfaces, a doctrine diff
-  anchored to the last audited commit, a manifest-diff drift check, and composes the
-  existing model-audit skill for the live-endpoint leg. Read-only and propose-only:
-  flags carry file:line + class + verbatim quote + suggested action; the operator
-  arbitrates every change. Triggers: "scaffolding audit", "stale scaffolding",
-  "audit routing text", "model changed what's stale", "drift check", "routing state
-  drifted". Do NOT use for: live endpoint/plan verification
-  (model-audit's domain — this skill invokes it, never reimplements it), skill-set
-  gap/overlap maps (skill-auditor), applying any edit it proposes (propose-only), or
-  opencode/sis-side surfaces (the config-repo twin's domain).
+  Audit pi prompt/skill scaffolding for stale model claims and routing drift after
+  model/plan changes — deterministic, read-only/propose-only, composing model-audit
+  for live endpoints. Triggers: "scaffolding audit", "stale scaffolding", "audit
+  routing text", "model changed what's stale", "drift check", "routing state drifted",
+  or scaffolding-audit exact-output-path verification. Do NOT use for standalone
+  endpoint/plan verification, skill-set gap maps, applying proposed edits, or
+  opencode/sis-side surfaces.
 ---
 
 # Scaffolding Audit (pi landing)
@@ -90,6 +84,10 @@ audited it on change. This skill is that audit. Posture first, always:
    migration on the first post-suffix recording). Never at session start;
    superseded by each new audit; no cleanup job.
 
+7. **Exact output paths.** When the audit or another skill/ritual names an exact output
+   path, paste it verbatim into the write call and verify with one `ls` before proceeding
+   or claiming the artifact landed.
+
 > **Flag provenance.** `--allow-env` must be **unscoped** on both spawn legs — deno's
 > node-compat `child_process` copies the whole env table while normalizing the spawn
 > call (scoped `PATH,HOME` is insufficient; twice-evidenced 2026-09-18). The record
@@ -113,6 +111,22 @@ itself is operator-owned (this skill never edits `extensions/`).
 `spec/spec-shared.md` is byte-identical across both landings; the twin's staged copy
 rides the plan evidence dir until the twin lands. Divergence = hard audit failure.
 Class/extensions are made in the spec and re-vendored to both landings in one change.
+
+## Detailed trigger guidance (extracted verbatim from the description)
+
+Audit prompt/skill scaffolding for stale model claims when models or plans change —
+the 9-step-harness Step-9 pruning gap, closed. Runs a deterministic 5-class scan
+(historical model identifiers, workaround prose, era-pinned quota constants,
+doctrine residue, dated knowledge) over pi's routing surfaces, a doctrine diff
+anchored to the last audited commit, a manifest-diff drift check, and composes the
+existing model-audit skill for the live-endpoint leg. Read-only and propose-only:
+flags carry file:line + class + verbatim quote + suggested action; the operator
+arbitrates every change. Triggers: "scaffolding audit", "stale scaffolding",
+"audit routing text", "model changed what's stale", "drift check", "routing state
+drifted". Do NOT use for: live endpoint/plan verification
+(model-audit's domain — this skill invokes it, never reimplements it), skill-set
+gap/overlap maps (skill-auditor), applying any edit it proposes (propose-only), or
+opencode/sis-side surfaces (the config-repo twin's domain).
 
 ## Classification source
 
