@@ -1,6 +1,6 @@
 ---
 name: session-hydration
-description: Session-resume hydration on `continue` / `where was I` / `pick up` — Active block + recent context + ONE peer memory.md ssh fold (C2-lite). Also trigger BEFORE reading mcp.json, .env, or settings — extract only non-secret fields and redact tokens/Authorization headers.
+description: Session-resume hydration on `continue` / `where was I` / `pick up` — Active block + recent context + ONE peer memory.md ssh fold (C2-lite). Also trigger BEFORE reading mcp.json, .env, or settings — credential-safe read rules.
 user-invocable: false
 metadata:
   internal: true
@@ -25,6 +25,6 @@ Not the session JSONL, not `/note`, not compaction summaries — those are ephem
 
 **Resolve → Forget Hygiene:** when a fix or decision resolves a tracked `[constraint]`/`[fact]`, immediately `memory_forget` it from `store.jsonl` — resolved problems must not remain in the active self-model.
 
-**Security scan boundary:** both the structured store AND the compaction-capture hook run `scanSecrets` at the write boundary and refuse on a hit — but that's a backstop, not license to try. Before reading a credential-bearing config (e.g. `mcp.json`), extract only the needed structure via `jq`/targeted grep, so embedded tokens never enter the transcript.
+**Security scan boundary:** both the structured store AND the compaction-capture hook run `scanSecrets` at the write boundary and refuse on a hit — but that's a backstop, not license to try. Before reading a credential-bearing config (e.g. `mcp.json`, `.env`, settings), extract only the needed structure via `jq`/targeted grep — non-secret fields only — so embedded tokens/Authorization headers never enter the transcript.
 
 **Active-block format:** the Active block carries the current session state; refresh it (never append stale copies) on material change — the exact format is the top of memory.md itself.
