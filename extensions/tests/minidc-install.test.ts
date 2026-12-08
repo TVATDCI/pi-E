@@ -26,6 +26,19 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const INSTALL = join(REPO, "broker", "install.sh");
 const INSTALL_SRC = fs.readFileSync(INSTALL, "utf8");
 
+// D2 source of truth: the TRACKED blob at HEAD (raw object bytes — the same object
+// materialize_legacy_rules reads), never the working copy, which broker activation
+// removes from the checkout while it stays tracked (deleted or skip-worktree).
+function trackedRules(): Buffer {
+  const r = spawnSync("git", ["-C", REPO, "cat-file", "blob", "HEAD:mini-dc-rules.yaml"]);
+  if (r.status !== 0) throw new Error(`tracked rules blob unreadable at HEAD: ${so(r.stderr)}`);
+  return r.stdout;
+}
+const TRACKED_RULES: Buffer = trackedRules();
+function isTrackedRules(path: string): boolean {
+  try { return Buffer.compare(fs.readFileSync(path), TRACKED_RULES) === 0; } catch { return false; }
+}
+
 let pass = 0, fail = 0;
 function check(name: string, cond: boolean): void {
   if (cond) { pass++; console.log(`  ✓ ${name}`); }
@@ -192,8 +205,8 @@ function so(x: string | Buffer | null): string {
   return (x ?? "").toString();
 }
 
-function runInstall(args: string[] = []): ReturnType<typeof spawnSync> {
-  return spawnSync("bash", [INSTALL, ...args], {
+function runInstall(args: string[] = [], script: string = INSTALL): ReturnType<typeof spawnSync> {
+  return spawnSync("bash", [script, ...args], {
     encoding: "utf8",
     timeout: 30_000,
     env: { ...process.env, MINIDC_INSTALL_TEST_ROOT: T, MINIDC_TARGET_USER: "tester" },
@@ -430,7 +443,7 @@ function main(): void {
     const leg = runInstall(["--mode", "legacy"]);
     check("--mode legacy (fresh desk): marker written, no broker surfaces minted", leg.status === 0 && readMarker() === "legacy" && !fs.existsSync(BACKING) && !fs.existsSync(LEDGER));
     check("D2: fresh-desk legacy flip materializes the TRACKED rules at the legacy path",
-      fs.existsSync(LEGACY_RULES) && fs.readFileSync(LEGACY_RULES, "utf8") === fs.readFileSync(join(REPO, "mini-dc-rules.yaml"), "utf8"));
+      fs.existsSync(LEGACY_RULES) && isTrackedRules(LEGACY_RULES));
     check("D3: tuple after the fresh-desk legacy flip is LEGACY (client-consistent exit)", tupleOf().verdict === "LEGACY");
     const leg2 = runInstall(["--mode", "legacy"]);
     check("D2: legacy flip IDEMPOTENT — re-run exits 0 keeping the valid rules file", leg2.status === 0 && fs.existsSync(LEGACY_RULES) && fs.statSync(LEGACY_RULES).size > 0);
@@ -480,8 +493,74 @@ function main(): void {
     runInstall();
     runInstall(["--mode", "legacy"]);
     check("D2: rules-absent desk gets the TRACKED rules bytes at the legacy path on flip",
-      fs.existsSync(LEGACY_RULES) && fs.readFileSync(LEGACY_RULES, "utf8") === fs.readFileSync(join(REPO, "mini-dc-rules.yaml"), "utf8"));
+      fs.existsSync(LEGACY_RULES) && isTrackedRules(LEGACY_RULES));
     check("D3: tuple after the flip is LEGACY", tupleOf().verdict === "LEGACY");
+  }
+
+  // ═══ D2x: materialization with the working file ABSENT (the broker-activation shape) ═══
+  // Broker activation removes mini-dc-rules.yaml from the working tree while it stays
+  // tracked — H (deleted) or S (skip-worktree). The installer reads its own checkout, so
+  // each case runs a SCRATCH git repo seeded with the tracked blob: this checkout is never
+  // modified and the YAML is never restored into any working tree.
+  {
+    section("D2x: --mode legacy with the tracked rules file absent from the working tree");
+    const W = fs.mkdtempSync("/tmp/minidc-install-tracked-");
+    const scratchRepo = (name: string, seed: "blob" | "none" | "gitlink"): string => {
+      const R = join(W, name);
+      fs.cpSync(join(REPO, "broker"), join(R, "broker"), { recursive: true });
+      const g = (...a: string[]): string => {
+        const r = spawnSync("git", ["-C", R, "-c", "user.name=t", "-c", "user.email=t@t", ...a], { encoding: "utf8" });
+        if (r.status !== 0) throw new Error(`scratch git ${a.join(" ")} failed: ${so(r.stderr)}`);
+        return r.stdout.trim();
+      };
+      g("init", "-q");
+      if (seed !== "none") fs.writeFileSync(join(R, "mini-dc-rules.yaml"), TRACKED_RULES);
+      g("add", "-A");
+      g("commit", "-qm", "seed");
+      if (seed === "gitlink") {
+        g("update-index", "--add", "--cacheinfo", `160000,${g("rev-parse", "HEAD")},mini-dc-rules.yaml`);
+        g("commit", "-qm", "gitlink");
+      }
+      return R;
+    };
+    type Shape = "H" | "S" | "none" | "gitlink";
+    const tail = (r: ReturnType<typeof spawnSync>): string => so(r.stderr).trim().split("\n").slice(-2).join(" | ").slice(0, 220);
+    const desk = (shape: Shape): { R: string; flip: ReturnType<typeof spawnSync>; flag: string } => {
+      const R = scratchRepo(`repo-${shape}`, shape === "none" ? "none" : shape === "gitlink" ? "gitlink" : "blob");
+      if (shape === "S") {
+        const r = spawnSync("git", ["-C", R, "update-index", "--skip-worktree", "mini-dc-rules.yaml"], { encoding: "utf8" });
+        if (r.status !== 0) throw new Error(`skip-worktree failed: ${so(r.stderr)}`);
+      }
+      if (shape === "H" || shape === "S") fs.rmSync(join(R, "mini-dc-rules.yaml"));
+      const flag = spawnSync("git", ["-C", R, "ls-files", "-v", "--", "mini-dc-rules.yaml"], { encoding: "utf8" }).stdout.trim();
+      legacyDesk(false); // fresh desk, no legacy rules file
+      const flip = runInstall(["--mode", "legacy"], join(R, "broker", "install.sh"));
+      if (flip.status !== 0) console.log(`    · ${tail(flip)}`);
+      return { R, flip, flag };
+    };
+    for (const shape of ["H", "S"] as const) {
+      const { R, flip, flag } = desk(shape);
+      check(`D2x[${shape}]: precondition — rules file tracked ("${flag || "untracked"}") but absent from the scratch working tree`,
+        flag.startsWith(shape) && !fs.existsSync(join(R, "mini-dc-rules.yaml")));
+      check(`D2x[${shape}]: --mode legacy exits 0 with the working file absent`, flip.status === 0);
+      check(`D2x[${shape}]: the legacy path carries the TRACKED blob bytes (byte-exact)`, isTrackedRules(LEGACY_RULES));
+      check(`D2x[${shape}]: marker legacy and tuple LEGACY after the flip`, readMarker() === "legacy" && tupleOf().verdict === "LEGACY");
+    }
+    {
+      const { flip, flag } = desk("none");
+      check("D2x[no tracked rules at HEAD]: --mode legacy refuses (nonzero + 'tracked rules source missing at HEAD')",
+        flip.status !== 0 && flag === "" && /tracked rules source missing at HEAD/.test(so(flip.stderr)));
+      check("D2x[no tracked rules at HEAD]: nothing materialized at the legacy path", !fs.existsSync(LEGACY_RULES));
+    }
+    {
+      const { flip } = desk("gitlink");
+      check("D2x[gitlink at HEAD]: --mode legacy refuses (nonzero + 'not a blob')",
+        flip.status !== 0 && /not a blob/.test(so(flip.stderr)));
+      check("D2x[gitlink at HEAD]: nothing materialized at the legacy path", !fs.existsSync(LEGACY_RULES));
+    }
+    check("D2x: the installer scopes git's safe.directory to its own checkout (it runs as root over the user's checkout)",
+      /repo_git\(\) \{ git -c "safe\.directory=\$repo_root" -C "\$repo_root" "\$@"; \}/.test(INSTALL_SRC) && !/git -C "\$repo_root" cat-file/.test(INSTALL_SRC));
+    fs.rmSync(W, { recursive: true, force: true });
   }
 
   // ═══ D3: the drifted-marker heal — --mode broker exits consistent ═══

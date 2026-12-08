@@ -838,14 +838,20 @@ do_mode_legacy() {
 }
 
 # D2: the legacy rules path must never be empty or shadowed while the marker says
-# legacy. Source = the tracked mini-dc-rules.yaml from the checkout the installer
-# runs from (the same bytes a supervisor git-restore lands). Idempotent: a valid
+# legacy. Source = the TRACKED mini-dc-rules.yaml blob at HEAD (git cat-file blob —
+# raw object bytes, no filters), never the working copy: broker activation removes
+# the working file while it stays tracked, and a desk-localized copy is not the
+# tracked truth. Idempotent: a valid
 # non-empty regular file is KEPT (the rollback's finding-7 restore may have landed
 # the desk's own bytes — better truth); an EMPTY regular file is converged; a
 # symlink/directory is named and refused (never auto-clobber unverifiable material).
 materialize_legacy_rules() {
-  local src
-  src="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/mini-dc-rules.yaml"
+  local repo_root rtype
+  repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  # In production the installer runs as root over the TARGET USER's checkout, so git's
+  # ownership check would refuse that repository. Trust exactly this checkout for these
+  # reads (command scope only — never a global or system safe.directory setting).
+  repo_git() { git -c "safe.directory=$repo_root" -C "$repo_root" "$@"; }
   if [[ -L "$LEGACY_RULES" ]]; then
     DIE "--mode legacy: legacy rules path is a SYMLINK — resolve manually (never auto-clobber): $LEGACY_RULES"
   fi
@@ -856,15 +862,22 @@ materialize_legacy_rules() {
     LOG "legacy rules already present at the legacy path (kept)"
     return 0
   fi
-  [[ -f "$src" ]] || DIE "--mode legacy: tracked rules source missing from the checkout: $src"
+  # Materialization is required: read the TRACKED blob, never the working copy.
+  rtype="$(repo_git cat-file -t "HEAD:mini-dc-rules.yaml" 2>/dev/null)" ||
+    DIE "--mode legacy: tracked rules source missing at HEAD:mini-dc-rules.yaml (repo: $repo_root) — materialization required but no tracked rules exist"
+  [[ "$rtype" == "blob" ]] ||
+    DIE "--mode legacy: HEAD:mini-dc-rules.yaml is a $rtype, not a blob (repo: $repo_root) — refusing to materialize"
   mkdir -p "$(dirname "$LEGACY_RULES")"
-  cp -f "$src" "$LEGACY_RULES" || DIE "--mode legacy: rules materialization failed (write)"
+  repo_git cat-file blob "HEAD:mini-dc-rules.yaml" > "$LEGACY_RULES" ||
+    { rm -f "$LEGACY_RULES"; DIE "--mode legacy: rules materialization failed (tracked blob read/write)"; }
   if [[ -z "$TEST_ROOT" ]]; then
     chown "$TARGET_USER" "$LEGACY_RULES" || DIE "--mode legacy: rules chown to the target user failed"
   fi
   chmod 0644 "$LEGACY_RULES"
   [[ -f "$LEGACY_RULES" && -s "$LEGACY_RULES" ]] || DIE "--mode legacy: rules materialization verify failed"
-  LOG "legacy rules materialized from the tracked checkout: $LEGACY_RULES"
+  [[ "$(sha256_of "$LEGACY_RULES")" == "$(repo_git cat-file blob "HEAD:mini-dc-rules.yaml" | sha256sum | cut -d' ' -f1)" ]] ||
+    DIE "--mode legacy: rules materialization verify failed (materialized bytes differ from the tracked HEAD blob)"
+  LOG "legacy rules materialized from the tracked HEAD blob: $LEGACY_RULES"
 }
 
 # ─── fresh/resume dispatch ────────────────────────────────────────────────────
