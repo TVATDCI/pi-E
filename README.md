@@ -125,7 +125,7 @@ Remember that …          # persists a fact via memory_remember → ranked + in
     ├── budgets/               # turn/tool/usage budget primitives + resolver (pure library, PORT-PLAN ①)
     ├── security/              # yaml-merge.ts — deny-additive YAML layer-merge as versioned security boundary (D5)
     ├── lib/                   # shared: prompt-hash.ts, upstream-adapter.ts (cross-version seam shim, D6), command-guard-core.ts (pure guard core)
-    └── tests/                 # 26 test files (node --experimental-strip-types; 47 tests all green on 0.86.1)
+    └── tests/                 # 43 test files (node --experimental-strip-types); per-file counts in the table below
 ```
 
 ---

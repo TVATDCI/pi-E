@@ -471,6 +471,20 @@ function startBridge(env: Record<string, string | undefined>): void {
       ...(env["MINIDC_CLAIM_SECRET"] ? { MINIDC_CLAIM_SECRET: env["MINIDC_CLAIM_SECRET"] } : {}),
     },
   });
+  // Wrapper-hang fix (2026-12-16) part C (belt-and-suspenders to the spawn.ts part A
+  // completion path): unref every handle the owner side pins. unref only removes the
+  // exit-pin — the bridge stays fully functional (the sync bridgeCall rides
+  // fs.writeSync/readSync on the fd and needs no event loop). The ChildProcess handle and
+  // its stderr pipe (a flowing 'data' listener holds a poll handle that would re-pin what
+  // the unref freed) are released here; the bridge socket is unref'd at its trusted-fd
+  // point in connectBridgeSocket. Without this, a headless `-p` sub-agent on a broker desk
+  // could never drain its event loop after finishing its work (the 2026-12-15 wrapper
+  // hang); with it, a healthy child exits naturally and part B reaps the owner when the
+  // parent dies.
+  proc.unref();
+  // the runtime stdio pipe carries unref; the declared Readable type does not — narrow
+  // structural view (never `as any`), guarded so a stream without it still cannot throw
+  (proc.stderr as { unref?: () => void } | null)?.unref?.();
   const st: OwnerState = { proc, bridgeAddr, bridgeSock: null, bridgeFd: null, dead: false };
   bridgeEnvs = env;
   // revision 3: connect to the abstract socket ASYNC (the owner creates the
@@ -588,6 +602,9 @@ function connectBridgeSocket(st: OwnerState): void {
           const cred = JSON.parse(peerOut.trim());
           if (cred.pid === st.proc.pid) {
             st.bridgeFd = fd; // verified on this live socket — now trusted
+            // Wrapper-hang fix (2026-12-16) part C: the verified bridge socket must not
+            // pin the loop either (functional; exit-pin only).
+            sock.unref();
           } else {
             bridgeLaunchErr = `mini-dc bridge: peer PID ${cred.pid} != child PID ${st.proc.pid}`;
             sock.destroy();
@@ -803,8 +820,31 @@ function reClaim() {
     process.stderr.write("B:ready\\n"); // bridge server ready signal
   });
 })();
-// the 15 s background re-claim loop (§4.4.6): rebinds after daemon restarts while idle
-setInterval(() => { if (!connected) return; if (!registered) reClaim(); }, 15000);
+// Wrapper-hang fix (2026-12-16) part B: parent-liveness for the OWNER. The kill paths
+// (abort/timeout) SIGTERM only the pi parent; without a check this owner orphans and
+// re-claims forever (two real incident orphans ran 18-23 h). The LIVE parent pid comes
+// from the owner's own /proc/self/stat ppid — the moment the parent dies the owner is
+// reparented and it no longer matches the recorded MINIDC_SESSION_PID. The /proc
+// starttime guard (the same seam the client's selfStatOf uses) protects against pid
+// reuse: a recycled pid with a different starttime is NOT the parent we were spawned by.
+function parentAlive() {
+  try {
+    const fsmod = require("node:fs");
+    const self = fsmod.readFileSync("/proc/self/stat", "utf8");
+    const fields = self.slice(self.lastIndexOf(")") + 2).split(/\\s+/);
+    if (Number(fields[1]) !== pid) return false; // reparented ⇒ the spawning pi process is gone
+    if (!starttime) return true; // no starttime recorded ⇒ the ppid match is all we can verify
+    const raw = fsmod.readFileSync("/proc/" + pid + "/stat", "utf8");
+    return raw.slice(raw.lastIndexOf(")") + 2).split(/\\s+/)[19] === starttime; // mismatch ⇒ pid reused — parent gone
+  } catch (e) { return false; }
+}
+// the 15 s background re-claim loop (§4.4.6): rebinds after daemon restarts while idle;
+// every pass first checks parent liveness (part B) and exits when orphaned
+setInterval(() => {
+  if (pid > 0 && !parentAlive()) process.exit(0);
+  if (!connected) return;
+  if (!registered) reClaim();
+}, 15000);
 connect();
 `;
 

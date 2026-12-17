@@ -40,6 +40,14 @@ export function sessionKey(agent: string | undefined, cwd: string): string {
 // is stale anyway).
 const MAX_SESSION_BYTES = 100_000; // ~25K tokens of JSONL
 
+// Wrapper-hang fix (2026-12-16) part A delays. The completion path in spawnSub resolves the
+// spawn on the sub-agent's FINAL message; these bound the two waits around that resolve: a
+// short quiescence so trailing stdout lines land before the buffer freezes, and a grace
+// before killProc bounds the child's remaining life (a healthy — unref'd — child exits
+// naturally inside it; a pinned one is reaped by the existing SIGTERM→SIGKILL escalation).
+const COMPLETION_QUIESCENCE_MS = 250;
+const POST_COMPLETION_GRACE_MS = 2000;
+
 export function rotateIfNeeded(filePath: string): void {
   try {
     const stat = statSync(filePath);
@@ -262,6 +270,73 @@ export function spawnSub(
     const usage: UsageStats = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0, contextTokens: 0, turns: 0 };
     const startTime = Date.now();
 
+    // Wrapper-hang fix (2026-12-16) part A: resolve the spawn on the sub-agent's
+    // SETTLEMENT, not on process exit. On broker desks a bash-capable child loads the
+    // mini-dc bridge; its owner child + socket pin the child's event loop forever
+    // (un-unref'd — separately unref'd in part C), so `close` never fires after clean
+    // completion — the 2026-12-15 dispatch sat red 2h52m with the finished report already
+    // buffered in `chunks`. The terminal signal is pi's own "no more automatic work"
+    // event, `agent_settled` with `aborted === false` (docs json.md): it fires after the
+    // final turn AND after any extension-driven continuation (turn_end /
+    // agent_before_settle with continue:true, queued follow-ups), so a continuation
+    // extension can never make the wrapper cut a run short. An earlier revision keyed on
+    // the final assistant message_end with stopReason "stop"; that is safe only while no
+    // loaded extension continues after a stop (twin review of PR #61, finding 1), so the
+    // documented settle event is the durable contract. An `agent_settled` with
+    // `aborted === true` is an interrupted run and is ignored here: the abort/timeout paths
+    // still resolve through `close`. Completion waits out a short quiescence so trailing
+    // stdout lines land, settles ONCE with the buffered output, then arms killProc so the
+    // child's remaining life stays bounded — a healthy child exits naturally inside the
+    // grace, a pinned one is reaped by the SIGTERM→SIGKILL escalation. Single-settle
+    // discipline holds: every resolve path funnels through settleNow, and timeout/abort
+    // keep their precedence — settlement clears the wall clock (completed work must never
+    // be mislabeled "timed out"); an abort landing before the settle resolves as aborted
+    // either through `close` or through the settle timer, because classifySpawnOutcome
+    // reads signal.aborted, not the settle path.
+    //
+    // Known overlap window (twin review finding 3, accepted): the primary and the fallback
+    // hop share one --session file, and the fallback walk can spawn up to ~2.25 s before the
+    // primary's process actually exits (the grace below). Benign: the final assistant
+    // message is persisted to the session file BEFORE agent_settled is emitted, so the
+    // fallback appends after it. Documented rather than awaited: awaiting the primary's
+    // exit here would reintroduce the exit-dependency this fix removes.
+    //
+    // Exit-code note (twin review finding 2, accepted): the settle path reports code 0 -
+    // pi's own stop ⇒ exit-0 semantics - so only a teardown exception AFTER the final
+    // message could be masked, and it would still surface in stderrBuf.
+    let settled = false;
+    let completionStarted = false;
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    let graceTimer: ReturnType<typeof setTimeout> | undefined;
+    const clearCompletionTimers = () => {
+      if (settleTimer) clearTimeout(settleTimer);
+      if (graceTimer) clearTimeout(graceTimer);
+    };
+    const settleNow = (result: { output: string; code: number; elapsedMs: number; toolCount: number; usage: UsageStats | undefined; timedOut: boolean; inbandError?: string }) => {
+      if (settled) return;
+      settled = true;
+      if (timeoutTimer) clearTimeout(timeoutTimer);
+      clearCompletionTimers();
+      resolve(result);
+    };
+    const startCompletion = () => {
+      if (completionStarted) return;
+      completionStarted = true;
+      // The work is done — the wall-clock no longer applies (a pending timeout would kill
+      // the child mid-grace and mislabel the clean run "timed out"; the remaining-life
+      // grace below takes over the bounding job).
+      if (timeoutTimer) clearTimeout(timeoutTimer);
+      settleTimer = setTimeout(() => {
+        const elapsed = Date.now() - startTime;
+        const parts: string[] = [chunks.join("")];
+        if (inbandError) parts.push(`\n[agent error]\n${inbandError}`);
+        if (parts[0].length === 0 && stderrBuf.trim()) parts.push(`\n[stderr]\n${stderrBuf.trim()}`);
+        settleNow({ output: parts.join("").trim(), code: 0, elapsedMs: elapsed, toolCount, usage: usage.turns > 0 ? usage : undefined, timedOut, inbandError });
+        // Bound the child's remaining life with the existing escalation discipline.
+        graceTimer = setTimeout(killProc, POST_COMPLETION_GRACE_MS);
+      }, COMPLETION_QUIESCENCE_MS);
+    };
+
     proc.stdout!.setEncoding("utf-8");
     proc.stdout!.on("data", (c: string) => {
       buf += c;
@@ -277,6 +352,11 @@ export function spawnSub(
           } else if (ev.type === "tool_execution_start") {
             toolCount++;
             onProgress?.({ chunk: "", toolCount });
+          } else if (ev.type === "agent_settled") {
+            // Wrapper-hang fix (part A): pi's no-more-automatic-work event is the terminal
+            // signal (see startCompletion). An aborted settle is an interrupted run and
+            // leaves completion to the abort/timeout paths.
+            if (ev.aborted === false) startCompletion();
           } else if (ev.type === "message_end") {
             const msg = ev.message;
             // Error detection. NOTE: path corrected to ev.message.stopReason — the prior
@@ -313,12 +393,13 @@ export function spawnSub(
       if (signal) signal.removeEventListener("abort", killProc);
       if (timeoutTimer) clearTimeout(timeoutTimer);
       if (escalateTimer) clearTimeout(escalateTimer);
+      clearCompletionTimers();
       const elapsed = Date.now() - startTime;
       const raw = chunks.join("");
       const parts: string[] = [raw];
       if (inbandError) parts.push(`\n[agent error]\n${inbandError}`);
       if ((code !== 0 || parts[0].length === 0) && stderrBuf.trim()) parts.push(`\n[stderr]\n${stderrBuf.trim()}`);
-      resolve({ output: parts.join("").trim(), code: code ?? 1, elapsedMs: elapsed, toolCount, usage: usage.turns > 0 ? usage : undefined, timedOut, inbandError });
+      settleNow({ output: parts.join("").trim(), code: code ?? 1, elapsedMs: elapsed, toolCount, usage: usage.turns > 0 ? usage : undefined, timedOut, inbandError });
     });
 
     proc.on("error", (err) => {
@@ -326,8 +407,9 @@ export function spawnSub(
       if (signal) signal.removeEventListener("abort", killProc);
       if (timeoutTimer) clearTimeout(timeoutTimer);
       if (escalateTimer) clearTimeout(escalateTimer);
+      clearCompletionTimers();
       const elapsed = Date.now() - startTime;
-      resolve({ output: `spawn error: ${err.message}\n[stderr]\n${stderrBuf.trim() || "(none)"}`, code: 1, elapsedMs: elapsed, toolCount, usage: usage.turns > 0 ? usage : undefined, timedOut });
+      settleNow({ output: `spawn error: ${err.message}\n[stderr]\n${stderrBuf.trim() || "(none)"}`, code: 1, elapsedMs: elapsed, toolCount, usage: usage.turns > 0 ? usage : undefined, timedOut });
     });
   });
 }
