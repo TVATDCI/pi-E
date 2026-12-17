@@ -118,13 +118,13 @@ async function runScenario(mode: "alive" | "trap", resolveBoundMs: number, reapB
     // Pre-fix red: the wrapper still equates completion with process exit; the fake
     // stays alive so the promise never settles. Kill the fake — the test must not
     // orphan its own simulator.
-    check(`terminal message_end resolves the spawn ${tag}`, false);
+    check(`agent_settled resolves the spawn ${tag}`, false);
     killFakeFromPidFile();
     return;
   }
   const pid = Number(readFileSync(pidFile, "utf8").trim());
   const childAliveAtResolve = existsSync(`/proc/${pid}`);
-  check(`terminal message_end resolves the spawn ${tag}`, result.code === 0);
+  check(`agent_settled resolves the spawn ${tag}`, result.code === 0);
   check(`buffered output carries the whole run incl. the continuation ${tag}`, result.output === "WRAPPER-HANG-FIX-PROBE-OUTPUT WRAPPER-HANG-FIX-CONTINUATION");
   check(`resolved as clean completion, not a timeout ${tag}`, result.timedOut === false);
   check(`resolved while the child was still alive (completion decoupled from exit) ${tag}`, childAliveAtResolve);
