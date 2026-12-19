@@ -97,30 +97,32 @@ eq(
   ["tier-map", "zai-coding-cn/glm-5.4"],
 );
 eq(
-  "resolveModel(deep): fallbackFlags = per-tier 2-elem array (NO global tail — spawn.ts appends it)",
+  "resolveModel(deep): fallbackFlags = per-tier 3-elem array (NO global tail — spawn.ts appends it)",
   deepResolved.fallbackFlags,
-  ["opencode-go/glm-5.3", "opencode/glm-5.3"],
+  ["opencode-go/qwen3.8-max", "opencode-go/glm-5.3", "opencode/glm-5.3"],
 );
 check("resolveModel(deep): fallbackFlags is an array (not undefined/string)", Array.isArray(deepResolved.fallbackFlags));
 
 const quickResolved = resolveModel("quick", mockRegistry([["zai-coding-cn", "glm-5.3-flash"]]));
 eq(
-  "resolveModel(quick): 3-elem fallbackFlags (external luna → external flash → longcat paid-cheap last; free tier client-gated)",
+  "resolveModel(quick): 3-elem fallbackFlags (external luna → external flash → opencode flash; free tier client-gated)",
   quickResolved.fallbackFlags,
   ["opencode-go/gpt-5.6-luna", "opencode-go/glm-5.3-flash", "opencode/glm-5.3-flash"],
 );
 
-// Primary not in registry, global present → source "fallback", fallbackFlags STILL the per-tier array.
+// Primary not in registry, no tier rung registered, global present → source "fallback",
+// modelFlag = global (the tier rungs are tried first — the registry-miss walk order is pinned
+// in fallback-order.test.ts).
 const deepFallback = resolveModel("deep", mockRegistry([[FALLBACK.provider, FALLBACK.id]]));
 eq(
-  "resolveModel(deep) primary-missing: source fallback, modelFlag = global",
+  "resolveModel(deep) primary-missing, no tier rung registered: source fallback, modelFlag = global",
   [deepFallback.source, deepFallback.modelFlag],
   ["fallback", GLOBAL],
 );
 eq(
   "resolveModel(deep) primary-missing: fallbackFlags still the per-tier array",
   deepFallback.fallbackFlags,
-  ["opencode-go/glm-5.3", "opencode/glm-5.3"],
+  ["opencode-go/qwen3.8-max", "opencode-go/glm-5.3", "opencode/glm-5.3"],
 );
 // F1 2026-11-10 (fallback-carry-thinking): a registry-fallback resolution KEEPS the tier's
 // declared thinking level — previously this branch returned no thinkingLevel, so the resolved
@@ -163,14 +165,14 @@ try {
 }
 check("resolveModel: throws when registry lacks find()", threwNoFind);
 
-// Neither primary nor global in registry → throws.
+// Neither primary nor any fallback in registry → throws.
 let threwNeither = false;
 try {
   resolveModel("deep", mockRegistry([]));
 } catch {
   threwNeither = true;
 }
-check("resolveModel: throws when neither primary nor global resolves", threwNeither);
+check("resolveModel: throws when neither primary nor any fallback resolves", threwNeither);
 
 // ── Strong-model-at-judging invariant (data guard) ───────────────────────────
 // The 3 judging categories' fallback arrays (deep/ultrabrain/unspecified-high) MUST land only on

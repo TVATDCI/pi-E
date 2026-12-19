@@ -106,12 +106,14 @@ export interface TierEntry {
   /**
    * ORDERED cross-provider fallback chain (PORT-PLAN-v0.40.md ③). Tried in order by spawn.ts when
    * the primary is unavailable (no key) or returns empty (quota exhausted — the Z-AI plan has NO
-   * balance fallback, so exhaustion = hard fail = empty output). Cross-provider entries survive a
-   * single provider's outage/quota drain. The global FALLBACK const is always appended as the final
-   * tail by orderedFallbacks(), so every category has at least one retry. Strong-model-at-judging
-   * invariant: the judging categories (deep/ultrabrain/unspecified-high/security-review) carry
-   * arrays that land ONLY on strong-tier flagships (STRONG_FLAGSHIP_RE) — never cheap/FREE
-   * tiers (see header comment). */
+   * balance fallback, so exhaustion = hard fail = empty output), and by resolveModel at
+   * resolution time when the tier model is not in the registry (first rung present in the
+   * registry wins; family-locked categories suppress the global tail). Cross-provider entries
+   * survive a single provider's outage/quota drain. The global FALLBACK const is always appended
+   * as the final tail by orderedFallbacks(), so every category has at least one retry.
+   * Strong-model-at-judging invariant: the judging categories
+   * (deep/ultrabrain/unspecified-high/security-review) carry arrays that land ONLY on
+   * strong-tier flagships (STRONG_FLAGSHIP_RE) — never cheap/FREE tiers (see header comment). */
   fallbackModels?: FallbackModel[];
   /**
    * Per-dispatch turn/tool budget DEFAULTS (PORT-PLAN-v0.40.md ①). Read-only categories carry
@@ -200,23 +202,23 @@ export const TIERS: Record<TaskCategory, TierEntry> = {
     id: "glm-5.3",
     fallbackModels: [
       { provider: "opencode-go", id: "glm-5.3" },
-      { provider: "opencode-go", id: "kimi-k2.7-code" },
       { provider: "opencode", id: "glm-5.3" },
     ],
     thinkingLevel: "high",
     rationale:
-      "High-effort fallback; zai/glm-5.3 @high. Fallbacks: opencode-go/glm-5.3 → opencode-go/kimi-k2.7-code → opencode/glm-5.3.",
+      "High-effort fallback; zai/glm-5.3 @high. Fallbacks: opencode-go/glm-5.3 → opencode/glm-5.3.",
   },
   deep: {
     provider: "zai-coding-cn",
     id: "glm-5.4",
     fallbackModels: [
+      { provider: "opencode-go", id: "qwen3.8-max" },
       { provider: "opencode-go", id: "glm-5.3" },
       { provider: "opencode", id: "glm-5.3" },
     ],
     thinkingLevel: "max",
     rationale:
-      "Deep codebase investigation/execution; zai/glm-5.4 @max (z.ai-recommended for coding; more token-efficient than 5.3 at max). Fallbacks: opencode-go/glm-5.3 → opencode/glm-5.3.",
+      "Deep codebase investigation/execution; zai/glm-5.4 @max (z.ai-recommended for coding; more token-efficient than 5.3 at max). Fallbacks: opencode-go/qwen3.8-max → opencode-go/glm-5.3 → opencode/glm-5.3.",
   },
   ultrabrain: {
     provider: "opencode-go",
@@ -226,49 +228,46 @@ export const TIERS: Record<TaskCategory, TierEntry> = {
       { provider: "opencode-go", id: "kimi-k3" },
       { provider: "opencode-go", id: "qwen3.8-max" },
       { provider: "zai-coding-cn", id: "glm-5.4" },
-      { provider: "opencode", id: "kimi-k2.7-code" },
     ],
     thinkingLevel: "xhigh",
     rationale:
-      "Hardest logic; opencode-go/kimi-k3.1-pro @xhigh (captain-worded trial 2026-11-04: new primary, live-proven by the oracle consults 2026-10-31 + 2026-11-03; union max across the chain; spawn passes the level verbatim). Fallbacks: opencode-go/grok-4.7 (demoted ex-primary) → opencode-go/kimi-k3 → opencode-go/qwen3.8-max → zai-coding-cn/glm-5.4 → opencode/kimi-k2.7-code.",
+      "Hardest logic; opencode-go/kimi-k3.1-pro @xhigh (captain-worded trial 2026-11-04: new primary, live-proven by the oracle consults 2026-10-31 + 2026-11-03; union max across the chain; spawn passes the level verbatim). Fallbacks: opencode-go/grok-4.7 (demoted ex-primary) → opencode-go/kimi-k3 → opencode-go/qwen3.8-max → zai-coding-cn/glm-5.4.",
   },
   writing: {
     provider: "zai-coding-cn",
     id: "glm-5.3-flash",
     fallbackModels: [
       { provider: "opencode-go", id: "gpt-5.6-luna" },
-      { provider: "opencode-go", id: "deepseek-v4.1-flash" },
-      { provider: "opencode", id: "glm-5.3-flash" },
+      { provider: "opencode-go", id: "glm-5.3-flash" },
       { provider: "opencode", id: "gpt-5.6-luna" },
     ],
     thinkingLevel: "medium",
     rationale:
-      "Prose/docs; zai-coding-cn/glm-5.3-flash @medium; free tier is client-gated). Fallbacks: opencode-go/gpt-5.6-luna → opencode-go/deepseek-v4.1-flash → opencode/glm-5.3-flash → opencode/gpt-5.6-luna.",
+      "Prose/docs; zai-coding-cn/glm-5.3-flash @medium; free tier is client-gated). Fallbacks: opencode-go/gpt-5.6-luna → opencode-go/glm-5.3-flash → opencode/gpt-5.6-luna.",
   },
   "visual-engineering": {
     provider: "zai-coding-cn",
     id: "glm-5.3-flash",
     fallbackModels: [
       { provider: "opencode-go", id: "minimax-m3" },
-      { provider: "opencode-go", id: "qwen3.6-plus" },
+      { provider: "opencode-go", id: "qwen3.7-plus" },
       { provider: "opencode", id: "glm-5.3-flash" },
     ],
     thinkingLevel: "high",
     rationale:
-      "UI/frontend/styling; zai/glm-5.3-flash @high — native multimodal, observes rendered UI (this category's core failure mode). Fallbacks: opencode-go/minimax-m3 → opencode-go/qwen3.6-plus (both vision-capable) → opencode/glm-5.3-flash.",
+      "UI/frontend/styling; zai/glm-5.3-flash @high — native multimodal, observes rendered UI (this category's core failure mode). Fallbacks: opencode-go/minimax-m3 → opencode-go/qwen3.7-plus (both vision-capable) → opencode/glm-5.3-flash.",
   },
   artistry: {
     provider: "opencode-go",
     id: "minimax-m3",
     fallbackModels: [
-      { provider: "opencode-go", id: "mimo-v2.5" },
       { provider: "opencode-go", id: "qwen3.8-flash" },
       { provider: "zai-coding-cn", id: "glm-5.3-flash" },
       { provider: "opencode", id: "glm-5.3-flash" },
     ],
     thinkingLevel: "high",
     rationale:
-      "Creative/design; opencode-go/minimax-m3 (multimodal judgment. Fallbacks: opencode-go/mimo-v2.5 → opencode-go/qwen3.8-flash → zai-coding-cn/glm-5.3-flash → opencode/glm-5.3-flash (multimodal).",
+      "Creative/design; opencode-go/minimax-m3 (multimodal judgment. Fallbacks: opencode-go/qwen3.8-flash → zai-coding-cn/glm-5.3-flash → opencode/glm-5.3-flash (multimodal).",
   },
   research: {
     provider: "zai-coding-cn",
@@ -293,7 +292,7 @@ export const TIERS: Record<TaskCategory, TierEntry> = {
     thinkingLevel: "off",
     turnBudget: { maxTurns: 6 },
     rationale:
-      "Trivial git ops; zai/glm-5.3-flash @off (cheapest flash stamp; thinking-off tolerated). Fallbacks: opencode-go/gpt-5.6-luna → opencode/glm-5.3-flash ",
+      "Trivial git ops; zai/glm-5.3-flash @off (cheapest flash stamp; thinking-off tolerated). Fallbacks: opencode-go/gpt-5.6-luna → opencode/gpt-5.6-luna → opencode/glm-5.3-flash.",
   },
   "security-review": {
     provider: "zai-coding-cn",
@@ -305,7 +304,7 @@ export const TIERS: Record<TaskCategory, TierEntry> = {
     thinkingLevel: "high",
     turnBudget: { maxTurns: 20 },
     rationale:
-      "Deep read-only security review gate; zai/glm-5.3 @high (audit-class reasoning effort). Fallbacks: deep's chain mirrored at implementation time (2026-09-18) and pruned to glm-family STRONG entries only — opencode-go/glm-5.3 → opencode/glm-5.3. Zero flash, zero non-glm in the per-tier chain (the strong-tier global tail still applies — luna is strong, not cheap). Tools category-pinned to read,grep,find,ls (TOOL_PINNED_CATEGORIES).",
+      "Deep read-only security review gate; zai/glm-5.3 @high (audit-class reasoning effort). Fallbacks: deep's chain mirrored at implementation time (2026-09-18) and pruned to glm-family STRONG entries only — opencode-go/glm-5.3 → opencode/glm-5.3. Zero flash, zero non-glm in the per-tier chain. Tools category-pinned to read,grep,find,ls (TOOL_PINNED_CATEGORIES).",
   },
   "local-research": {
     provider: "zai-coding-cn",
@@ -316,7 +315,7 @@ export const TIERS: Record<TaskCategory, TierEntry> = {
     ],
     thinkingLevel: "off",
     rationale:
-      "Really-local synthesis + housekeeping — retrieval/collation of EXISTING local text (pattern-matching, not judgment; no verdicts rendered); opencode-go/glm-5.3-flash quick-shaped (@off; no turnBudget — mutation category, conservative budget policy would warn). Fallbacks: glm flash-family ONLY — opencode-go/glm-5.3-flash → zai-coding-cn/glm-5.3-flash; the global FALLBACK tail is SUPPRESSED (FAMILY_LOCKED_CATEGORIES) and total family exhaustion is a DISTINCT loud error (familyExhaustedMessage) — never a silent strong-for-flash substitution. OPERATOR-ONLY vehicle: dispatch-guard.ts bounces the auto path without the operator dispatch marker; explicit agent=home-keeper stays legal.",
+      "Really-local synthesis + housekeeping — retrieval/collation of EXISTING local text (pattern-matching, not judgment; no verdicts rendered); zai-coding-cn/glm-5.3-flash quick-shaped (@off; no turnBudget — mutation category, conservative budget policy would warn). Fallbacks: glm flash-family ONLY — opencode-go/glm-5.3-flash → opencode/glm-5.3-flash; the global FALLBACK tail is SUPPRESSED (FAMILY_LOCKED_CATEGORIES) and total family exhaustion is a DISTINCT loud error (familyExhaustedMessage) — never a silent strong-for-flash substitution. OPERATOR-ONLY vehicle: dispatch-guard.ts bounces the auto path without the operator dispatch marker; explicit agent=home-keeper stays legal.",
   },
 };
 
@@ -402,7 +401,9 @@ export interface ResolveOptions {
  * spawn("pi", ["--mode","json","-p","--model", r.modelFlag, /* ... *\/, task], {...});
  * ```
  *
- * @throws if BOTH the tier model and the fallback are undefined (Layer 1 misconfig).
+ * @throws if the tier model and every fallback (per-tier rungs + global tail) are all absent
+ * from the registry; a family-locked category with the whole family absent throws
+ * familyExhaustedMessage.
  */
 export function resolveModel(
   category: TaskCategory | string | undefined,
@@ -446,26 +447,46 @@ export function resolveModel(
     };
   }
 
-  // Tier model undefined — try configured (global) fallback.
-  const fb = registry.find(fbProvider, fbId);
-  if (fb) {
-    return {
-      modelFlag: `${fb.provider}/${fb.id}`,
-      provider: fb.provider,
-      id: fb.id,
-      // A registry-fallback resolution KEEPS the tier's declared thinking level: the resolved
-      // primary AND every retry rung (hopThinkingLevel reads it as tierThinkingLevel) stay at
-      // the tier's level — union max across the chain, never a silent drop to off/high.
-      thinkingLevel: entry.thinkingLevel,
-      category: cat,
-      rationale: `tier '${cat}' model ${entry.provider}/${entry.id} not in registry; fell back to ${fbProvider}/${fbId}. Check opencode auth.json or ~/.pi/agent/models.json.`,
-      source: "fallback",
-      fallbackFlags: tierFallbackFlags,
-    };
+  // Tier model not in the registry — walk the per-tier fallback array in order, then the global
+  // fallback: the first rung PRESENT in the registry is the pick (same order the availability
+  // walk in spawn.ts uses, so catalog-miss and key-miss land on the same rung). Registry
+  // presence ≠ access — spawn.ts still filters the pick by availability and downshifts.
+  // Family-locked categories suppress the global tail here too: a registry miss must not
+  // cross the family lock.
+  const familyLocked = FAMILY_LOCKED_CATEGORIES.has(cat);
+  const chainFlags = familyLocked
+    ? tierFallbackFlags
+    : [...tierFallbackFlags, `${fbProvider}/${fbId}`];
+  for (const flag of chainFlags) {
+    const sep = flag.indexOf("/");
+    const fp = flag.slice(0, sep);
+    const fid = flag.slice(sep + 1);
+    const fb = registry.find(fp, fid);
+    if (fb) {
+      return {
+        modelFlag: `${fb.provider}/${fb.id}`,
+        provider: fb.provider,
+        id: fb.id,
+        // A registry-fallback resolution KEEPS the tier's declared thinking level: the resolved
+        // primary AND every retry rung (hopThinkingLevel reads it as tierThinkingLevel) stay at
+        // the tier's level — union max across the chain, never a silent drop to off/high.
+        thinkingLevel: entry.thinkingLevel,
+        category: cat,
+        rationale: `tier '${cat}' model ${entry.provider}/${entry.id} not in registry; fell back to ${fb.provider}/${fb.id} (first configured fallback present). Check opencode auth.json or ~/.pi/agent/models.json.`,
+        source: "fallback",
+        fallbackFlags: tierFallbackFlags,
+      };
+    }
+  }
+
+  if (familyLocked) {
+    // Same DISTINCT loud error as the dispatch-retry walk (spawn.ts) — registry-miss exhaustion
+    // of a family-locked category is vehicle-unavailability, not a silent cross-family pick.
+    throw new Error(familyExhaustedMessage(cat));
   }
 
   throw new Error(
-    `resolveModel: tier '${cat}' needs ${entry.provider}/${entry.id} and fallback ${fbProvider}/${fbId}; NEITHER resolves. ` +
+    `resolveModel: tier '${cat}' needs ${entry.provider}/${entry.id} and every fallback in [${chainFlags.join(", ")}] is absent from the registry. ` +
       `For vision/artistry: configure opencode (gemini) in auth.json. For Z AI tiers: they are built-in — verify with 'pi --list-models'.`,
   );
 }
