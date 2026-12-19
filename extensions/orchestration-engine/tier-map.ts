@@ -104,16 +104,12 @@ export interface TierEntry {
   /** Surfaced in logs/receipts — load-bearing for observable tuning. */
   rationale: string;
   /**
-   * ORDERED cross-provider fallback chain (PORT-PLAN-v0.40.md ③). Tried in order by spawn.ts when
-   * the primary is unavailable (no key) or returns empty (quota exhausted — the Z-AI plan has NO
-   * balance fallback, so exhaustion = hard fail = empty output), and by resolveModel at
-   * resolution time when the tier model is not in the registry (first rung present in the
-   * registry wins; family-locked categories suppress the global tail). Cross-provider entries
-   * survive a single provider's outage/quota drain. The global FALLBACK const is always appended
-   * as the final tail by orderedFallbacks(), so every category has at least one retry.
-   * Strong-model-at-judging invariant: the judging categories
-   * (deep/ultrabrain/unspecified-high/security-review) carry arrays that land ONLY on
-   * strong-tier flagships (STRONG_FLAGSHIP_RE) — never cheap/FREE tiers (see header comment). */
+   * ORDERED cross-provider fallback chain (PORT-PLAN-v0.40.md ③), walked in order by
+   * resolveModel on registry-miss (first rung present in the registry wins) and by spawn.ts
+   * on unavailable-primary (no key) or empty output (quota exhausted). Category fallback
+   * order is preserved; family-locked categories (FAMILY_LOCKED_CATEGORIES) skip the global
+   * FALLBACK tail, all others get it appended last (buildFallbackChain). Judging-category
+   * arrays land ONLY on strong-tier flagships (STRONG_FLAGSHIP_RE — header invariant). */
   fallbackModels?: FallbackModel[];
   /**
    * Per-dispatch turn/tool budget DEFAULTS (PORT-PLAN-v0.40.md ①). Read-only categories carry
