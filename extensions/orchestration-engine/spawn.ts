@@ -466,7 +466,17 @@ export async function resolveAndSpawn(
   // isAvail + FALLBACK downshift below, so an unavailable override downshifts instead of failing.
   let modelFlag = modelOverride ?? persona?.model ?? tierDefault.modelFlag;
   let thinkingLevel = thinkingOverride ?? tierDefault.thinkingLevel;
-  let source: string = modelOverride ? "clarify-override" : persona?.model ? "persona-override" : (agentSource ?? "tier-map");
+  // Attribution precedence: explicit model > persona pin > registry-miss fallback (resolveModel's
+  // classification — retained even when agentSource is set, so the dispatch-log record and the
+  // returned result name the ACTUAL fallback model) > agentSource/tier-map primary. The
+  // unavailable/exhausted downshift legs below overwrite both source and rationale.
+  let source: string = modelOverride
+    ? "clarify-override"
+    : persona?.model
+      ? "persona-override"
+      : tierDefault.source === "fallback"
+        ? "fallback"
+        : (agentSource ?? "tier-map");
   let rationale = modelOverride
     ? `clarify override (thinking ${thinkingLevel ?? "off"})`
     : persona?.model

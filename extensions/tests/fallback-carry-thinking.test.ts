@@ -128,37 +128,39 @@ function pinRungs(name: string, invocations: Invocation[], want: Array<{ model: 
   const { result, invocations } = await runScenario("s2", "deep", tierModels("deep"), ["empty", "empty", "empty", "ok"]);
   pinRungs("S2 deep walk @max", invocations, [
     { model: "zai-coding-cn/glm-5.4", thinking: "max" },
+    { model: "opencode-go/qwen3.8-max", thinking: "max" },
     { model: "opencode-go/glm-5.3", thinking: "max" },
     { model: "opencode/glm-5.3", thinking: "max" },
-    { model: globalFlag, thinking: "max" },
   ]);
   check("S2: ≥2 successive retry rungs pinned", invocations.length >= 3);
   eq("S2: result carries the walked level (max) + downshift source", [result.source, result.thinkingLevel], ["downshift-exhausted", "max"]);
 }
-// ── S3 (THE REGRESSION, red pre-fix): deep registry-fallback — tier primary unregistered,
-// resolveModel resolves to the global FALLBACK; primary + 2 retry rungs must stay @max.
-// Pre-fix: primary @off + rungs @high (tier level dropped in the fallback resolution). ──
+// ── S3 (registry-miss order): deep tier primary unregistered, qwen + glm-5.3 + luna
+// registered — resolveModel walks the per-tier chain in order, so the FIRST dispatched model is
+// the first configured fallback present (qwen), NOT the global tail; the walk then continues
+// rung by rung. Thinking stays @max on every rung. ──
 {
   const e = TIERS.deep as unknown as { fallbackModels: Array<{ provider: string; id: string }> };
   const models = [globalFlag, `${e.fallbackModels[0].provider}/${e.fallbackModels[0].id}`, `${e.fallbackModels[1].provider}/${e.fallbackModels[1].id}`];
   const { result, invocations } = await runScenario("s3", "deep", models, ["empty", "empty", "ok"]);
-  pinRungs("S3 deep registry-fallback walk @max (regression)", invocations, [
-    { model: globalFlag, thinking: "max" },
+  pinRungs("S3 deep registry-miss walk @max (order)", invocations, [
+    { model: "opencode-go/qwen3.8-max", thinking: "max" },
     { model: "opencode-go/glm-5.3", thinking: "max" },
-    { model: "opencode/glm-5.3", thinking: "max" },
+    { model: globalFlag, thinking: "max" },
   ]);
   check("S3: 2 successive retry rungs pinned", invocations.length === 3);
   eq("S3: result level max + downshift source", [result.source, result.thinkingLevel], ["downshift-exhausted", "max"]);
 }
-// ── S4 (regression twin, xhigh side): ultrabrain registry-fallback walk stays @xhigh ──
+// ── S4 (registry-miss order twin, xhigh side): ultrabrain primary unregistered, first
+// registered rung (kimi-k3) is the pick; walk continues in tier order. Stays @xhigh ──
 {
   const e = TIERS.ultrabrain as unknown as { fallbackModels: Array<{ provider: string; id: string }> };
   const models = [globalFlag, `${e.fallbackModels[1].provider}/${e.fallbackModels[1].id}`, `${e.fallbackModels[2].provider}/${e.fallbackModels[2].id}`];
   const { result, invocations } = await runScenario("s4", "ultrabrain", models, ["empty", "empty", "ok"]);
-  pinRungs("S4 ultrabrain registry-fallback walk @xhigh (regression)", invocations, [
-    { model: globalFlag, thinking: "xhigh" },
+  pinRungs("S4 ultrabrain registry-miss walk @xhigh (order)", invocations, [
     { model: "opencode-go/kimi-k3", thinking: "xhigh" },
     { model: "opencode-go/qwen3.8-max", thinking: "xhigh" },
+    { model: globalFlag, thinking: "xhigh" },
   ]);
   eq("S4: result level xhigh + downshift source", [result.source, result.thinkingLevel], ["downshift-exhausted", "xhigh"]);
 }
@@ -185,7 +187,7 @@ function pinRungs(name: string, invocations: Invocation[], want: Array<{ model: 
   const { result, invocations } = await runScenario("s7", "deep", tierModels("deep"), ["empty", "ok"], { thinkingOverride: "high" });
   pinRungs("S7 deep @high override carried on primary + rung (unchanged)", invocations, [
     { model: "zai-coding-cn/glm-5.4", thinking: "high" },
-    { model: "opencode-go/glm-5.3", thinking: "high" },
+    { model: "opencode-go/qwen3.8-max", thinking: "high" },
   ]);
   eq("S7: result level high (override wins over tier max)", result.thinkingLevel, "high");
 }
