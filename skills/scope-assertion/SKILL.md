@@ -5,12 +5,11 @@ description: |
   verify the realized change-set against it afterwards. Use BEFORE making a
   bounded edit to shared, config, or extension surfaces (AGENTS.md, tier maps,
   agent-chain.yaml, hooks, CI), or whenever a change must stay provably scoped
-  (briefs with out-of-scope lists, parked-menu items, "change nothing else"
-  instructions). Triggers: "scope assertion", "bounded edit", "declared
-  file-set", "keep the change scoped", "provably bounded", "out-of-scope
-  surface". Do NOT use for open-ended exploration where the touched set is
-  genuinely unknown up front (declare first is still good hygiene there, but
-  there is nothing to verify against until a set crystallizes).
+  (briefs with out-of-scope lists, "change nothing else" instructions).
+  Triggers: "scope assertion", "bounded edit", "declared file-set", "keep the
+  change scoped", "provably bounded", "out-of-scope surface". Do NOT use for
+  open-ended exploration where the touched set is genuinely unknown up front
+  (nothing to verify against until a set crystallizes).
 ---
 
 # Scope Assertion (declare → edit → verify)

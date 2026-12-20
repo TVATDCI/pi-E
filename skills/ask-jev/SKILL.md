@@ -5,11 +5,9 @@ description: |
   and get back calibrated typed answers with probabilities, at zero cost on the
   free tier (opencode provider, jev-1.13-free). Use when the operator says
   "ask jev", "second opinion", "what does jev think", or wants a structured,
-  probabilistic take on a bounded question. Jev answers CHOICE / BOOL / SCORE
-  questions about provided state — it never writes prose, so the question must
-  be decomposed into typed questions with explicit criteria first. Do NOT use
-  for: open-ended "what should I do" questions that cannot be framed as bounded
-  options, code generation, or anything needing text output (jev cannot).
+  probabilistic take on a bounded question. Do NOT use for: open-ended
+  "what should I do" questions that cannot be framed as bounded options, code
+  generation, or anything needing text output.
 ---
 
 # ask-jev

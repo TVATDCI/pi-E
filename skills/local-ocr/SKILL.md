@@ -2,16 +2,16 @@
 name: local-ocr
 description: |
   Extract text from images and PDFs with LOCAL tools at zero API cost —
-  tesseract (eng + chi_sim), pdftotext/pdfimages for digital PDFs, ocrmypdf for
-  scanned PDFs — escalating to the plan-covered zai-vision MCP only for the hard
-  cases (tables to Markdown, formulas, handwriting, messy scans, UI screenshots).
-  Use when the operator wants OCR, text extraction from images/scans/PDFs, a
-  table converted to Markdown, or a PDF that has no text layer. Triggers: "OCR",
-  "extract text", "read this image", "scanned pdf", "table to markdown",
-  "recognize text", "识别文字", "document parsing". Do NOT use for audio or video
-  transcription (no local skill yet — whisper.cpp on concrete need), image
-  GENERATION, or calling the glm-ocr API (hard constraint: no zai resource key
-  exists and none will be created — never propose one).
+  tesseract (eng + chi_sim), pdftotext/pdfimages, ocrmypdf for scanned PDFs —
+  escalating to the plan-covered zai-vision MCP only for hard cases (tables to
+  Markdown, formulas, handwriting, messy scans, UI screenshots). A PDF with
+  no text layer is a local-first use case, not an automatic remote escalation.
+  Triggers: "OCR", "extract text", "read this image", "scanned
+  pdf", "table to markdown", "recognize text", "识别文字", "document parsing".
+  Do NOT use for audio or video transcription (no local skill yet —
+  whisper.cpp on concrete need), image GENERATION, or calling the glm-ocr API
+  (hard constraint: no zai resource key exists and none will be created — never
+  propose one).
 ---
 
 # Local OCR — zero-cost extraction ladder

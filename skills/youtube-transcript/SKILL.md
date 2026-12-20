@@ -3,15 +3,13 @@ name: youtube-transcript
 description: |
   Extract a clean, deduplicated plain-text transcript from a YouTube video via
   yt-dlp captions — the right instrument for dense conceptual talks (full
-  reasoning preserved) on the desk-local engine with the 429-beating recipe
-  baked in. Use when the operator shares a YouTube link to learn from, says
-  "transcript", "extract the talk", "what did they say in the video", or a
-  study/research task names a YouTube URL. Complements video-frame analysis:
-  transcript for arguments, fetch_content's video mode (frames + prompt) for
-  visual moments and diagrams — often both, transcript first. Do NOT use for:
-  videos without captions (yt-dlp reports none — say so, offer frames), pure
-  visual content (use fetch_content video mode), or non-YouTube video files
-  (local video goes to fetch_content/zai-vision directly).
+  reasoning preserved), 429-beating recipe baked in. Use when the operator
+  shares a YouTube link to learn from, says "transcript", "extract the talk",
+  "what did they say in the video", or a study/research task names a YouTube
+  URL. Do NOT use for: videos without captions (yt-dlp reports none — say so,
+  offer frames), pure visual content (use fetch_content video mode), or
+  non-YouTube video files (local video goes to fetch_content/zai-vision
+  directly).
 ---
 
 # youtube-transcript — clean talk text via yt-dlp (pattern: badlogic/pi-skills)

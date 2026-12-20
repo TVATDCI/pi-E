@@ -3,14 +3,12 @@ name: gh-axi
 description: |
   Use gh-axi — the pinned TOON wrapper around the GitHub CLI
   (`npx -y gh-axi@0.1.35`) — for GitHub read/PR work on the ddd desk during
-  the trial: listing, viewing, and diffing PRs/issues, CI runs, releases,
-  repo info, GitHub search, and creating PRs. TOON output is token-lean and
-  agent-ergonomic versus raw `gh`. Triggers: "gh-axi", "list PRs", "pr view",
-  "pr checks", "pr diff", "issue list", "issue view", "release list",
-  "repo view", "search PRs/issues", "open a PR", any GitHub read or PR-creation
-  work during the ddd trial. Do NOT use for: merges or any mutation beyond
-  `pr create`, `setup hooks` (banned), non-ddd desks (tnt is out of the trial),
-  or anything outside the allowed list — raw `gh` remains available and correct.
+  the trial. Triggers: "gh-axi", "list PRs", "pr view", "pr checks", "pr diff",
+  "issue list", "issue view", "release list", "repo view", "search PRs/issues",
+  "open a PR", any GitHub read or PR-creation work during the ddd trial. Do NOT
+  use for: merges or any mutation beyond `pr create`, `setup hooks` (banned),
+  non-ddd desks (tnt is out of the trial), or anything outside the allowed list
+  — raw `gh` remains available and correct.
 ---
 
 # gh-axi (trial stub — ddd desk ONLY)
