@@ -103,3 +103,13 @@ crashes.json
 # pi-web-access local version-stamp artifact (desk-local; the package itself is not vendored here)
 pi-web-access/
 .task-state/
+
+# ── OMARCHY AGENT SKILL LINKS — distro-owned symlinks, never tracked ──────────
+# The 7 skills/omarchy* entries are symlinks into /usr/share/omarchy/default/agents/skills
+# (package omarchy-settings), recreated by omarchy-agent-skills-link on every omarchy update.
+# Byte-identical on every desk running the same Omarchy version; a tracked symlink would be a
+# dangling pointer off-Omarchy. Ruling: single-source from the OS package (984b953, 2026-09-10);
+# ignore in pi-E (captain, 2026-12-20, on Kun's stack-layers consult: OS-shipped apps are not
+# harness config). Note: skills/omarchy-migration (pi-E's own) was retired in #65 — no negation.
+skills/omarchy
+skills/omarchy-*
