@@ -102,6 +102,8 @@ crashes.json
 
 # pi-web-access local version-stamp artifact (desk-local; the package itself is not vendored here)
 pi-web-access/
+# pi-web-access 1-hour page/content cache (storage.ts: written under the config dir; lands INSIDE the mirror on a launch without XDG_CONFIG_HOME)
+web-search-cache/
 .task-state/
 
 # ── OMARCHY AGENT SKILL LINKS — distro-owned symlinks, never tracked ──────────
