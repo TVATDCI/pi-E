@@ -3,18 +3,16 @@ name: vault-capture
 description: |
   Run the gated vault-capture loop that turns finished desk-work into Main-vault
   pages — pi drafts (never writes the vault), operator approves verbatim, sis
-  gate + Oracle second opinion + one arbitration round, archivist lands in a
-  single write pass, zero-trust verify, dashboard verify, then optional
-  cross-desk replay through the other desk's own gates. Use whenever the
-  operator wants work captured/recorded/landed/preserved in Main-vault, says
-  "capture this", "vault capture", "run the loop", "land it in the vault",
-  mentions the vault-capture loop or runbook, or wants a capture packaged
-  for the other desk's replay. Also fires for pre-flight consultation on capture timing or
-  claim scope (dual-oracle precedent). Do NOT use for: reading or querying the
-  vault for knowledge (main-vault-query skill), writing the vault directly
-  (pi NEVER writes the vault — that is the whole point of this loop),
-  session-close handoffs (session-close skill), or commit-message drafting
-  (git-commit-message skill).
+  gate + Oracle second opinion + arbitration, archivist lands, zero-trust
+  verify, optional cross-desk replay. Use whenever the operator wants work
+  captured/recorded/landed/preserved in Main-vault, says "capture this", "vault
+  capture", "run the loop", "land it in the vault", mentions the vault-capture
+  loop or runbook, or wants a capture packaged for the other desk's replay.
+  Also fires for pre-flight consultation on capture timing or claim scope. Do
+  NOT use for: reading or querying the vault for knowledge (main-vault-query
+  skill), writing the vault directly (pi NEVER writes the vault), session-close
+  handoffs (session-close skill), or commit-message drafting (git-commit-message
+  skill).
 ---
 
 # Vault Capture — the gated loop (desk work → Main-vault pages)

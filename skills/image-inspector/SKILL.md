@@ -4,14 +4,13 @@ description: |
   Give the text-only primary model instant eyes — converts an image (png/jpg/
   webp) into structured text observations by asking glm-5.3-flash (natively
   multimodal, inside the coding plan) a question about it. Use whenever the
-  operator shares an image path/screenshot and prime pi needs to know what is
-  in it: "look at this image", "what's in this picture", "read this
-  screenshot", "does this UI look right", "what does this error dialog say".
-  Triggers: "look at", "see this", "describe this image/screenshot", "what's
-  shown in". Do NOT use for: OCR-heavy documents and tables (use local-ocr —
-  tesseract first, zai-vision escalation), technical-diagram understanding or
-  data-visualization analysis (zai-vision MCP has specialized tools), or video
-  (zai-vision mcp__zai_vision__analyze_video).
+  operator shares an image path/screenshot and pi needs to know what is in it:
+  "look at this image", "what's in this picture", "read this screenshot", "does
+  this UI look right", "what does this error dialog say". Triggers: "look at",
+  "see this", "describe this image/screenshot", "what's shown in". Do NOT use
+  for: OCR-heavy documents and tables (use local-ocr), technical-diagram
+  understanding or data-visualization analysis (zai-vision MCP has specialized
+  tools), or video (zai-vision analyze_video).
 ---
 
 # Image Inspector — prime-pi vision via glm-5.3-flash

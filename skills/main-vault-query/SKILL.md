@@ -1,7 +1,16 @@
 ---
 name: main-vault-query
 description: |
-  Query the Main-vault Obsidian wiki (~/Main-vault) READ-ONLY as pi's T3 semantic memory — distilled knowledge on agent architecture, memory systems, prompting patterns, skills doctrine, harness engineering (9-step harness, KV-cache layout, eval-first). Use when a question touches those domains or the operator says vault, wiki, Main-vault, or second brain. Triggers: "vault", "wiki", "Main-vault", "check the vault", "second brain", "agent architecture", "memory systems", "harness engineering", "prompting patterns". Do NOT use for: umbrella-config specifics (dotfiles/ghostty/herdr/opencode/pi — ~zero coverage there), any vault write (operator-arbitrated herdr lane only), reading raw/ (untrusted web captures), or questions answerable from local files, session context, or pi's own store.
+  Query the Main-vault Obsidian wiki (~/Main-vault) READ-ONLY as pi's T3
+  semantic memory — distilled knowledge on agent architecture, memory systems,
+  prompting patterns, skills doctrine, harness engineering (9-step harness,
+  KV-cache layout, eval-first). Use when a question
+  touches those domains. Triggers: "vault", "wiki", "Main-vault", "check the
+  vault", "second brain", "agent architecture", "memory systems", "harness
+  engineering", "prompting patterns". Do NOT use for: umbrella-config specifics
+  (dotfiles/ghostty/herdr/opencode/pi — ~zero coverage there), any vault write
+  (operator-arbitrated herdr lane only), reading raw/ (untrusted web captures),
+  or questions answerable from local files, session context, or pi's own store.
 ---
 
 # Main-vault Query — read-only T3 semantic access

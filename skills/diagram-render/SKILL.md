@@ -2,15 +2,15 @@
 name: diagram-render
 description: |
   Render technical diagrams at zero API cost — GLM-5.3 (inside the coding plan)
-  writes graphviz/dot or mermaid code, local tools turn it into SVG/PNG. Use for
-  flowcharts, architecture/system diagrams, state machines, sequence diagrams,
-  org charts, gantt, decision trees, and any "draw me / visualize this system"
-  request where STRUCTURE matters (not photoreal art). Triggers: "diagram",
-  "flowchart", "architecture diagram", "draw me", "visualize this system",
-  "mermaid", "graphviz", "state diagram", "sequence diagram". Do NOT use for
-  photorealistic image generation (no local GPU, glm-image API permanently out
-  by constraint), OCR or screenshot reading (local-ocr / zai-vision mcp__zai_vision__*), or
-  analyzing EXISTING charts (zai-vision mcp__zai_vision__analyze_data_visualization).
+  writes graphviz/dot or mermaid code, local tools turn it into SVG/PNG. Use
+  for flowcharts, architecture/system diagrams, state machines, org charts, gantt, decision
+  trees, and any "draw me / visualize this system" request where STRUCTURE
+  matters (not photoreal art). Triggers: "diagram", "flowchart", "architecture
+  diagram", "draw me", "visualize this system", "mermaid", "graphviz", "state
+  diagram", "sequence diagram". Do NOT use for photorealistic image generation
+  (no local GPU, glm-image API permanently out by constraint), OCR or
+  screenshot reading (local-ocr / zai-vision), or analyzing EXISTING charts
+  (zai-vision analyze_data_visualization).
 ---
 
 # Diagram Render — plan-model codegen + local render

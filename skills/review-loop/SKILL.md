@@ -5,13 +5,11 @@ description: |
   pi-native (uses dispatch — no async, no forked context). Use when you want
   fresh reviewers with distinct angles on a change/diff/PR, a worker→review→fix
   cycle that iterates until clean (capped at 3 rounds), or parallel research
-  (web + local + tradeoffs). The PARENT synthesizes each round and drives the
-  loop across turns; sub-agents are fresh-context, read-only for review or
-  narrow-writer for fixes. Triggers: "review this", "review loop", "parallel
+  (web + local + tradeoffs). Triggers: "review this", "review loop", "parallel
   review", "iterate until clean", "multi-angle review", "parallel research".
-  Do NOT use for: a single one-pass review (use `reviewer` directly), a security
-  review (use `security-reviewer`), or implementing code as the primary task (use
-  `trinity` — review-loop's fix step only follows a review synthesis).
+  Do NOT use for: a single one-pass review (use `reviewer`), a security review
+  (use `security-reviewer`), or implementing code as the primary task (use
+  `trinity`).
 ---
 
 # review-loop (pi-native)

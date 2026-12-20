@@ -2,15 +2,14 @@
 name: model-audit
 description: |
   Audit the Z.ai GLM Coding Plan against live endpoints and pi's model config —
-  which model ids exist, which are REAL models vs call-time aliases, whether pi's
-  config matches reality, and what the current plan tier includes. Use when the
-  operator upgrades or changes their Z.ai plan, suspects a model was renamed or
-  retired, wants model smoke tests, or asks which models the plan exposes.
-  Triggers: "model audit", "audit zai models", "plan changed", "smoke test
-  models", "which glm models do I have", "models endpoint", "check plan quota".
-  Do NOT use for general web research, opencode-side model config (that is sis's
-  domain), or editing tier-map.ts — the audit PROPOSES diffs, the operator
-  approves edits separately.
+  which model ids exist, which are REAL models vs call-time aliases, whether
+  pi's config matches reality, and what the current plan tier includes. Use when
+  the operator upgrades or changes their Z.ai plan, suspects a model was renamed
+  or retired, or wants model smoke tests. Triggers: "model audit", "audit zai
+  models", "plan changed", "smoke test models", "which glm models do I have",
+  "models endpoint", "check plan quota". Do NOT use for general web research,
+  opencode-side model config (that is sis's domain), or editing tier-map.ts —
+  the audit PROPOSES diffs, the operator approves edits separately.
 ---
 
 # Model Audit (Z.ai GLM Coding Plan)
